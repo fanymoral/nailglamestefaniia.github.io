@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Alma Lunar · Reiki y Tarot</title>
+<meta name="description" content="Reiki, tarot, astrología y terapias energéticas. Reserva tu sesión presencial u online.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌙</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap">
+<style>
+/* Noche arriba (cielo con estrellas), pergamino abajo. Una sola columna que se va bajando. */
+:root{
+  --night:#17132B; --night-2:#241D3F; --star:#F3ECDF;
+  --parch:#F4EEE6; --paper:#FBF8F3; --ink:#231E33; --muted:#6F6680; --line:#E2D9CC;
+  --gold:#C9A45C; --gold-soft:#E6D3A8; --violet:#6C5596;
+  --display:'Cormorant Garamond', Georgia, serif;
+  --caps:'Cinzel', 'Trajan Pro', Georgia, serif;
+  --body:'Jost', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--parch);color:var(--ink);font-family:var(--body);font-weight:300;font-size:16px;line-height:1.65}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(18px, env(safe-area-inset-left, 0px));padding-right:max(18px, env(safe-area-inset-right, 0px))}
+h1,h2,h3{font-family:var(--display);font-weight:500;line-height:1.08;text-wrap:balance}
+.caps{font-family:var(--caps);font-size:.72rem;letter-spacing:.32em;text-transform:uppercase;color:var(--gold)}
+section{padding-block:clamp(60px,10vw,110px)}
+.sec-head{display:grid;gap:10px;margin-bottom:clamp(28px,5vw,48px);max-width:620px}
+.sec-head h2{font-size:clamp(2.2rem,5.5vw,3.4rem)}
+.sec-head p{color:var(--muted)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:14px 28px;font-family:var(--caps);font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;border:1px solid var(--gold);cursor:pointer;transition:background .2s,color .2s}
+.btn.gold{background:var(--gold);color:var(--night)}
+.btn.gold:hover{background:var(--gold-soft)}
+.btn.line{background:transparent;color:var(--star)}
+.btn.line:hover{background:rgba(201,164,92,.15)}
+.btn.ink{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.btn[disabled]{opacity:.35;cursor:not-allowed}
+
+/* Geometría sagrada y adornos */
+.fol{position:absolute;left:50%;top:50%;width:min(760px,150vw);height:auto;transform:translate(-50%,-46%);opacity:.22;z-index:1;animation:spin 240s linear infinite}
+@keyframes spin{to{transform:translate(-50%,-46%) rotate(360deg)}}
+.chakras{display:flex;height:4px}
+.chakras span{flex:1}
+.orn{display:flex;align-items:center;justify-content:center;gap:14px;color:var(--gold);font-size:.95rem;letter-spacing:.4em;padding-block:6px}
+.orn::before,.orn::after{content:"";width:min(110px,20vw);height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.orn::after{background:linear-gradient(270deg,transparent,var(--gold))}
+.quote{background:linear-gradient(180deg,var(--parch),#ECE3F1);text-align:center}
+.quote blockquote{font-family:var(--display);font-style:italic;font-size:clamp(1.7rem,4.4vw,2.8rem);line-height:1.25;max-width:24ch;margin:18px auto 0}
+.quote cite{display:block;margin-top:14px;font-style:normal;font-family:var(--caps);font-size:.68rem;letter-spacing:.28em;color:var(--muted)}
+.s-card{border-radius:120px 120px 18px 18px;padding-top:34px;text-align:center;align-items:center}
+.s-card .chips{justify-content:center}
+.s-card .s-foot{width:100%}
+.s-card .sym{width:52px;height:52px;border-radius:50%;border:1px solid var(--gold-soft);display:grid;place-items:center;color:var(--gold);font-size:1.3rem}
+.moonphases{display:flex;gap:10px;justify-content:center;margin-bottom:30px}
+.mp{width:22px;height:22px;border-radius:50%;background:var(--night-2);box-shadow:inset 0 0 0 1px rgba(230,211,168,.5);position:relative;overflow:hidden}
+.mp i{position:absolute;inset:0;border-radius:50%;background:var(--gold-soft)}
+@media (prefers-reduced-motion:reduce){.fol{animation:none}}
+/* Nav */
+nav{position:absolute;inset:0 0 auto;z-index:3}
+nav .wrap{position:relative}
+nav .wrap{display:flex;justify-content:space-between;align-items:center;padding-block:22px}
+.logo{font-family:var(--display);font-size:1.5rem;color:var(--star);letter-spacing:.06em;text-decoration:none}
+.logo i{color:var(--gold-soft)}
+.links{display:flex;gap:26px;font-family:var(--caps);font-size:.68rem;letter-spacing:.22em;text-transform:uppercase}
+.links a{color:var(--star);text-decoration:none;opacity:.8}
+.links a:hover{opacity:1}
+
+/* Hero */
+.hero{position:relative;background:radial-gradient(ellipse at 50% 100%,var(--night-2) 0%,var(--night) 65%);color:var(--star);overflow:hidden}
+#sky{position:absolute;inset:0;width:100%;height:100%}
+.hero > .wrap{position:relative;z-index:2;display:grid;justify-items:center;text-align:center;gap:20px;padding-block:clamp(150px,18vw,190px) clamp(80px,12vw,130px)}
+.moon{width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 36% 36%,#FFF8E8 0%,#E8D6A8 55%,#B8955A 100%);box-shadow:0 0 60px 10px rgba(230,211,168,.25);position:relative}
+.moon::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--night);transform:translate(26px,-8px)}
+.hero h1{font-size:clamp(3rem,9vw,5.6rem);font-weight:400}
+.hero h1 i{color:var(--gold-soft)}
+.hero p{max-width:44ch;color:#CFC6DC}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:8px}
+
+/* Intro */
+.intro{background:var(--paper)}
+.intro .wrap{display:grid;grid-template-columns:auto 1fr;gap:clamp(24px,5vw,60px);align-items:center}
+.portrait{width:clamp(140px,22vw,220px);aspect-ratio:3/4;border-radius:999px 999px 18px 18px;background:linear-gradient(160deg,#CDBBE0,#8C74B3 60%,#4A3B70);display:grid;place-items:center;color:var(--star);font-family:var(--display);font-style:italic;font-size:1rem;text-align:center;padding:16px}
+.intro blockquote{font-family:var(--display);font-size:clamp(1.5rem,3.4vw,2.1rem);line-height:1.3}
+.intro cite{display:block;margin-top:14px;font-style:normal;color:var(--muted);font-size:.92rem}
+
+/* Sessions */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.tab{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 16px;font-size:.86rem;cursor:pointer}
+.tab.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.s-card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.s-card .sym{font-size:1.4rem;color:var(--violet)}
+.s-card h3{font-size:1.45rem}
+.s-card p{color:var(--muted);font-size:.9rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;border-radius:999px;padding:3px 10px;background:#EEE7F5;color:var(--violet)}
+.chip.on{background:#F1E6CF;color:#8A6A2C}
+.s-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
+.s-foot b{font-family:var(--display);font-size:1.5rem;font-weight:500}
+.s-foot small{color:var(--muted)}
+.s-card button{background:none;border:0;font-family:var(--caps);font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;color:var(--violet);cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+
+/* How */
+.how{background:var(--night);color:var(--star)}
+.how .sec-head p{color:#CFC6DC}
+.phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;list-style:none}
+.phases li{display:grid;gap:8px;align-content:start}
+.phases .ph{font-family:var(--display);font-size:2.6rem;color:var(--gold-soft);line-height:1}
+.phases b{font-weight:500;font-size:1.05rem}
+.phases span{color:#CFC6DC;font-size:.94rem}
+
+/* Booking */
+.book{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(24px,5vw,56px);align-items:start}
+.book > div{min-width:0}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:clamp(20px,3.4vw,32px);display:grid;gap:18px;box-shadow:0 30px 60px -40px rgba(35,30,51,.45)}
+.lbl{font-family:var(--caps);font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+.field{display:grid;gap:8px}
+.chosen{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--parch);border-radius:14px;padding:12px 16px}
+.chosen b{font-weight:500}
+.chosen .none{color:var(--muted)}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px;background:var(--parch)}
+.seg button{flex:1;border:0;border-radius:999px;padding:9px;background:transparent;cursor:pointer;font-size:.88rem}
+.seg button.on{background:var(--ink);color:var(--paper)}
+.seg button[disabled]{opacity:.35;cursor:not-allowed}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.day{flex:none;width:62px;border:1px solid var(--line);background:var(--paper);border-radius:14px;padding:8px 0;text-align:center;cursor:pointer;line-height:1.2}
+.day small{display:block;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.day b{font-family:var(--display);font-size:1.4rem;font-weight:500}
+.day[disabled]{opacity:.3;cursor:not-allowed}
+.hours{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.hour{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:8px 0;cursor:pointer;font-variant-numeric:tabular-nums}
+.hour[disabled]{background:var(--parch);color:#B8AFC2;text-decoration:line-through;cursor:not-allowed}
+.day.on,.hour.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.day.on small{color:var(--gold-soft)}
+.inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.inputs input{width:100%;border:1px solid var(--line);background:var(--parch);border-radius:12px;padding:12px 14px}
+.summary{font-size:.92rem;color:var(--muted)}
+.summary b{color:var(--ink);font-weight:500}
+.err{color:#9B3D4E;font-size:.86rem}
+.side p{color:var(--muted);margin-top:12px;max-width:36ch}
+.side ul{list-style:none;margin-top:22px;display:grid;gap:10px;font-size:.94rem}
+.side li{display:flex;gap:10px}
+.side li::before{content:"✦";color:var(--gold)}
+
+/* Workshops */
+.ws-wrap{background:var(--paper)}
+.ws{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.w{border-radius:22px;overflow:hidden;border:1px solid var(--line);background:var(--parch);display:flex;flex-direction:column}
+.w-top{background:var(--night);color:var(--star);padding:26px;display:grid;gap:8px}
+.w-top h3{font-size:1.8rem}
+.w-body{padding:24px 26px 26px;display:grid;gap:14px;flex:1;align-content:start}
+.w-body ul{list-style:none;display:grid;gap:6px;font-size:.94rem}
+.w-body li::before{content:"☽ ";color:var(--gold)}
+.w-meta{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:14px;font-size:.92rem}
+.w-meta b{font-family:var(--display);font-size:1.5rem;font-weight:500}
+.w .btn{justify-self:start;margin-top:auto}
+
+/* FAQ */
+.faq{max-width:760px;border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;padding:20px 36px 20px 0;font-weight:400;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:4px;top:12px;font-family:var(--display);font-size:1.8rem;color:var(--gold);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding-bottom:20px;color:var(--muted);max-width:62ch}
+
+/* Contact */
+.contact{background:var(--night);color:var(--star);text-align:center}
+.contact .wrap{display:grid;justify-items:center;gap:16px}
+.contact h2{font-size:clamp(2.4rem,6vw,4rem);font-weight:400}
+.contact h2 i{color:var(--gold-soft)}
+.contact p{color:#CFC6DC}
+footer{background:var(--night);color:#8F86A3;text-align:center;font-size:.76rem;letter-spacing:.2em;text-transform:uppercase;padding-block:22px;border-top:1px solid rgba(243,236,223,.08)}
+
+@media (max-width:860px){
+  .links{display:none}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .book{grid-template-columns:1fr}
+  .phases{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  .cards,.ws{grid-template-columns:1fr}
+  .intro .wrap{grid-template-columns:1fr;justify-items:center;text-align:center}
+  .inputs{grid-template-columns:1fr}
+  .hours{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hero .ctas .btn{width:100%}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hero" id="inicio">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <svg class="fol" viewBox="-130 -130 260 260" aria-hidden="true"><g fill="none" stroke="#C9A45C" stroke-width="0.6"><circle r="120"/><circle r="124"/><circle cx="0.00" cy="0.00" r="40"/><circle cx="40.00" cy="0.00" r="40"/><circle cx="20.00" cy="34.64" r="40"/><circle cx="-20.00" cy="34.64" r="40"/><circle cx="-40.00" cy="0.00" r="40"/><circle cx="-20.00" cy="-34.64" r="40"/><circle cx="20.00" cy="-34.64" r="40"/><circle cx="60.00" cy="34.64" r="40"/><circle cx="0.00" cy="69.28" r="40"/><circle cx="-60.00" cy="34.64" r="40"/><circle cx="-60.00" cy="-34.64" r="40"/><circle cx="-0.00" cy="-69.28" r="40"/><circle cx="60.00" cy="-34.64" r="40"/><circle cx="80.00" cy="0.00" r="40"/><circle cx="40.00" cy="69.28" r="40"/><circle cx="-40.00" cy="69.28" r="40"/><circle cx="-80.00" cy="0.00" r="40"/><circle cx="-40.00" cy="-69.28" r="40"/><circle cx="40.00" cy="-69.28" r="40"/></g></svg>
+  <nav><div class="wrap">
+    <a class="logo" href="#inicio">Alma <i>Lunar</i></a>
+    <div class="links"><a href="#sesiones">Sesiones</a><a href="#reservar">Reservar</a><a href="#talleres">Talleres</a><a href="#contacto">Contacto</a></div>
+  </div></nav>
+  <div class="wrap">
+    <div class="moon" aria-hidden="true"></div>
+    <p class="caps">Reiki · Tarot · Astrología · Terapias</p>
+    <h1>Vuelve a tu <i>luz</i></h1>
+    <p>Un espacio sagrado para escuchar a tu alma, soltar lo que pesa y reencontrarte con tu energía. Sesiones presenciales y online.</p>
+    <div class="ctas">
+      <a class="btn gold" href="#reservar">Reservar sesión</a>
+      <a class="btn line" href="#sesiones">Ver sesiones</a>
+    </div>
+  </div>
+</header>
+<div class="chakras" aria-hidden="true"><span style="background:#B5473F"></span><span style="background:#D9893E"></span><span style="background:#E3C15B"></span><span style="background:#6E9E6A"></span><span style="background:#5C86B0"></span><span style="background:#5B5596"></span><span style="background:#9A74B8"></span></div>
+
+<main>
+<section class="intro">
+  <div class="wrap">
+    <div class="portrait">Aquí va<br>tu foto</div>
+    <div>
+      <p class="caps" style="margin-bottom:14px">Sobre mí</p>
+      <blockquote>Soy canal de Reiki y lectora de tarot. Te acompaño con amor y sin juicios, para que tu alma recuerde el camino de vuelta a casa.</blockquote>
+      <cite>Maestra de Reiki Usui · Tarot evolutivo · Astrología</cite>
+    </div>
+  </div>
+</section>
+
+<section class="quote">
+  <div class="wrap">
+    <div class="orn">☾ ✧ ☽</div>
+    <blockquote>«Lo que buscas también te está buscando.»</blockquote>
+    <cite>Rumi</cite>
+  </div>
+</section>
+
+<section id="sesiones">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="caps">Sesiones</p>
+      <h2>¿Qué te pide tu alma hoy?</h2>
+      <p>Elige una sesión y pulsa «Reservar». Cada una te dice si la hago en persona, online o de las dos formas.</p>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div class="cards" id="cards"></div>
+  </div>
+</section>
+
+<section class="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="caps">Cómo es una sesión</p>
+      <h2>Tres momentos, como la luna</h2>
+      <p>Así es una sesión, sea en persona o por videollamada.</p>
+    </div>
+    <div class="moonphases" aria-hidden="true"><span class="mp"><i style="transform:translateX(70%)"></i></span><span class="mp"><i style="transform:translateX(40%)"></i></span><span class="mp"><i></i></span><span class="mp"><i style="transform:translateX(-40%)"></i></span><span class="mp"><i style="transform:translateX(-70%)"></i></span></div>
+    <ol class="phases">
+      <li><span class="ph">☽</span><b>Abrimos el espacio</b><span>Respiramos juntas, me cuentas cómo estás y ponemos una intención.</span></li>
+      <li><span class="ph">◯</span><b>La sesión</b><span>Reiki, cartas o terapia, con velas, cuarzos y música suave.</span></li>
+      <li><span class="ph">☾</span><b>Integramos</b><span>Te cuento lo que ha salido y te llevas un pequeño ritual para casa.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section id="reservar">
+  <div class="wrap book">
+    <div class="side">
+      <p class="caps">Reservar</p>
+      <h2 style="font-size:clamp(2.2rem,5.5vw,3.4rem);margin-top:10px">Tu sesión, cuando te venga bien</h2>
+      <p>Elige sesión, modalidad, día y hora. Al terminar se abre WhatsApp con tu reserva escrita para que me la mandes.</p>
+      <ul><li>Presencial en el centro u online por videollamada</li><li>Pago en efectivo o Bizum</li><li>Cambios o cancelaciones con 24 h de aviso</li></ul>
+    </div>
+    <div class="panel" id="panel" aria-live="polite">
+      <div class="field"><span class="lbl">Sesión</span><div class="chosen" id="chosen"></div></div>
+      <div class="field"><span class="lbl">Modalidad</span><div class="seg" id="mode"><button type="button" data-mode="Presencial">Presencial</button><button type="button" data-mode="Online">Online</button></div></div>
+      <div class="field"><span class="lbl">Día</span><div class="days" id="days"></div></div>
+      <div class="field"><span class="lbl">Hora</span><div class="hours" id="hours"></div></div>
+      <div class="field"><span class="lbl">Tus datos</span><div class="inputs"><input id="fName" placeholder="Nombre" autocomplete="name"><input id="fPhone" type="tel" inputmode="tel" placeholder="Móvil" autocomplete="tel"></div></div>
+      <p class="summary" id="summary"></p>
+      <p class="err" id="err" hidden></p>
+      <a class="btn ink" id="send" href="#reservar" role="button">Enviar reserva por WhatsApp</a>
+    </div>
+  </div>
+</section>
+
+<section class="ws-wrap" id="talleres">
+  <div class="wrap">
+    <div class="orn" style="margin-bottom:28px">✧ ☽ ◯ ☾ ✧</div>
+    <div class="sec-head">
+      <p class="caps">Talleres</p>
+      <h2>Aprende conmigo</h2>
+    </div>
+    <div class="ws">
+      <article class="w">
+        <div class="w-top"><span class="caps">Presencial</span><h3>Iniciación al Reiki · Nivel 1</h3></div>
+        <div class="w-body">
+          <ul><li>Qué es el Reiki y de dónde viene</li><li>Iniciación y conexión con la energía</li><li>Autotratamiento diario</li><li>Práctica en pareja</li><li>Diploma de Nivel 1</li></ul>
+          <div class="w-meta"><span>Un sábado · grupo reducido</span><b>120€</b></div>
+          <a class="btn ink" target="_blank" rel="noopener" href="https://wa.me/34600000000?text=Hola%2C%20quiero%20plaza%20en%20el%20taller%20de%20Reiki%20Nivel%201">Reservar plaza</a>
+        </div>
+      </article>
+      <article class="w">
+        <div class="w-top"><span class="caps">Online</span><h3>Tarot para principiantes</h3></div>
+        <div class="w-body">
+          <ul><li>Los 22 Arcanos Mayores</li><li>Arcanos Menores y sus palos</li><li>Tiradas sencillas paso a paso</li><li>Cómo interpretar una lectura</li><li>Práctica con casos reales</li></ul>
+          <div class="w-meta"><span>Vídeos a tu ritmo</span><b>60€</b></div>
+          <a class="btn ink" target="_blank" rel="noopener" href="https://wa.me/34600000000?text=Hola%2C%20quiero%20informaci%C3%B3n%20del%20curso%20online%20de%20tarot">Quiero información</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><p class="caps">Dudas</p><h2>Preguntas frecuentes</h2></div>
+    <div class="faq">
+      <details><summary>¿El Reiki a distancia funciona igual?</summary><p>Sí. Te tumbas tranquila en casa a la hora acordada y yo hago la sesión desde mi espacio. Después te llamo para contarte cómo ha ido.</p></details>
+      <details><summary>¿Cómo es el tarot online?</summary><p>Por videollamada de WhatsApp o Google Meet. Ves las cartas en directo igual que si estuvieras aquí.</p></details>
+      <details><summary>¿Tengo que preparar algo?</summary><p>Para el tarot, piensa antes en tus preguntas. Para el Reiki, ven con ropa cómoda.</p></details>
+      <details><summary>¿Cómo se paga?</summary><p>En efectivo o Bizum en las sesiones presenciales. Las online se pagan por Bizum antes de empezar.</p></details>
+      <details><summary>¿Y si no puedo ir?</summary><p>Avísame con al menos 24 horas por WhatsApp y la cambiamos sin problema.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contacto">
+  <div class="wrap">
+    <p class="caps">Contacto</p>
+    <h2>Con amor, <i>namasté</i></h2>
+    <p>Escríbeme por WhatsApp para cualquier duda.</p>
+    <a class="btn gold" target="_blank" rel="noopener" href="https://wa.me/34600000000">Escribir por WhatsApp</a>
+    <p style="font-size:.85rem">600 000 000 · @almalunar</p>
+  </div>
+</section>
+</main>
+<footer>Alma Lunar · Reiki y Tarot</footer>
+
+<script>
+(function(){
+  var WA='34600000000';
+  var CATS=[
+    {n:'Reiki',sym:'❋',s:[
+      ['Sesión de Reiki','Relajación profunda y equilibrio de tu energía.',60,40,'P'],
+      ['Reiki con cuencos tibetanos','Reiki acompañado del sonido de los cuencos.',75,50,'P'],
+      ['Reiki a distancia','Te envío la energía mientras descansas en casa.',45,35,'O']]},
+    {n:'Tarot y oráculos',sym:'✧',s:[
+      ['Tarot 3 preguntas','Una tirada para resolver tus dudas.',30,25,'PO'],
+      ['Lectura de tarot completa','Amor, trabajo, salud y tu camino.',60,45,'PO'],
+      ['Oráculo de los ángeles','Mensajes para tu momento actual.',30,25,'PO'],
+      ['Lectura de runas','La sabiduría nórdica para tus dudas.',30,25,'PO'],
+      ['Registros akáshicos','Apertura y lectura de tus registros.',60,55,'PO']]},
+    {n:'Astrología',sym:'✶',s:[
+      ['Carta astral','Tu carta natal, por escrito y explicada.',60,60,'O'],
+      ['Revolución solar','Lo que te trae tu año, de cumpleaños a cumpleaños.',45,45,'O'],
+      ['Numerología','Tu número de vida y tu propósito.',45,35,'PO'],
+      ['Sinastría de pareja','Compatibilidad de dos cartas astrales.',60,55,'O']]},
+    {n:'Terapias',sym:'◎',s:[
+      ['Limpieza energética','Libera cargas y bloqueos.',45,35,'P'],
+      ['Equilibrio de chakras','Armoniza tus siete centros de energía.',60,40,'P'],
+      ['Sonoterapia con cuencos','Baño de sonido para soltar tensiones.',45,35,'P'],
+      ['Flores de Bach','Consulta y fórmula personalizada.',45,30,'PO'],
+      ['Péndulo y radiestesia','Detecta bloqueos y desequilibrios.',30,25,'P'],
+      ['Meditación guiada','Para calmar la mente.',30,15,'PO']]}
+  ];
+  var cat=0, st={svc:null,mode:null,day:null,hour:null};
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function chips(m){return (m.indexOf('P')>-1?'<span class="chip">Presencial</span>':'')+(m.indexOf('O')>-1?'<span class="chip on">Online</span>':'')}
+
+  var tabs=document.getElementById('tabs'),cards=document.getElementById('cards');
+  function renderCards(){
+    tabs.innerHTML=CATS.map(function(c,i){return '<button class="tab'+(i===cat?' on':'')+'" data-cat="'+i+'">'+c.n+'</button>'}).join('');
+    cards.innerHTML=CATS[cat].s.map(function(s,i){return '<article class="s-card"><span class="sym" aria-hidden="true">'+CATS[cat].sym+'</span><h3>'+s[0]+'</h3><p>'+s[1]+'</p><div class="chips">'+chips(s[4])+'</div><div class="s-foot"><span><b>'+s[3]+'€</b> <small>· '+s[2]+' min</small></span><button data-pick="'+i+'">Reservar</button></div></article>'}).join('');
+  }
+  tabs.addEventListener('click',function(e){var b=e.target.closest('[data-cat]');if(!b)return;cat=+b.dataset.cat;renderCards()});
+  cards.addEventListener('click',function(e){var b=e.target.closest('[data-pick]');if(!b)return;
+    var s=CATS[cat].s[+b.dataset.pick];st.svc=s;st.mode=s[4]==='O'?'Online':(s[4]==='P'?'Presencial':st.mode);renderBook();
+    document.getElementById('reservar').scrollIntoView({behavior:'smooth'})});
+  renderCards();
+
+  /* Agenda de ejemplo: lunes a sábado; los huecos ocupados son de muestra */
+  var WD=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'],MO=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  var HOURS=['10:00','11:00','12:00','13:00','17:00','18:00','19:00','20:00'];
+  var DAYS=[];(function(){var d=new Date();d.setHours(0,0,0,0);while(DAYS.length<14){d.setDate(d.getDate()+1);DAYS.push(new Date(d))}})();
+  function taken(d,h){var k=d.getDate()*5+HOURS.indexOf(h)*3;return k%4===0||k%7===0}
+  var elChosen=document.getElementById('chosen'),elMode=document.getElementById('mode'),elDays=document.getElementById('days'),elHours=document.getElementById('hours'),elSum=document.getElementById('summary'),elErr=document.getElementById('err'),elSend=document.getElementById('send');
+  function renderBook(){
+    elChosen.innerHTML=st.svc?'<span><b>'+st.svc[0]+'</b><br><small style="color:var(--muted)">'+st.svc[2]+' min · '+st.svc[3]+'€</small></span><a href="#sesiones" style="color:var(--violet);font-size:.86rem">Cambiar</a>':'<span class="none">Elige una sesión arriba</span><a href="#sesiones" style="color:var(--violet);font-size:.86rem">Ver sesiones</a>';
+    [].forEach.call(elMode.children,function(b){var m=b.dataset.mode,ok=!st.svc||st.svc[4].indexOf(m.charAt(0))>-1;b.disabled=!ok;b.className=st.mode===m?'on':''});
+    elDays.innerHTML=DAYS.map(function(d,i){var closed=d.getDay()===0;return '<button type="button" class="day'+(st.day===i?' on':'')+'" data-day="'+i+'"'+(closed?' disabled':'')+'><small>'+WD[d.getDay()]+'</small><b>'+d.getDate()+'</b></button>'}).join('');
+    elHours.innerHTML=st.day===null?'<p style="grid-column:1/-1;color:var(--muted);font-size:.9rem">Elige un día para ver las horas libres.</p>':HOURS.map(function(h){var t=taken(DAYS[st.day],h);return '<button type="button" class="hour'+(st.hour===h?' on':'')+'" data-hour="'+h+'"'+(t?' disabled':'')+'>'+h+'</button>'}).join('');
+    var d=st.day!==null?DAYS[st.day]:null;
+    elSum.innerHTML=st.svc&&st.mode&&d&&st.hour?'<b>'+st.svc[0]+'</b> · '+st.mode+' · '+WD[d.getDay()]+' '+d.getDate()+' de '+MO[d.getMonth()]+' a las '+st.hour+' · '+st.svc[3]+'€':'';
+  }
+  elMode.addEventListener('click',function(e){var b=e.target.closest('[data-mode]');if(!b||b.disabled)return;st.mode=b.dataset.mode;renderBook()});
+  elDays.addEventListener('click',function(e){var b=e.target.closest('[data-day]');if(!b||b.disabled)return;st.day=+b.dataset.day;st.hour=null;renderBook()});
+  elHours.addEventListener('click',function(e){var b=e.target.closest('[data-hour]');if(!b||b.disabled)return;st.hour=b.dataset.hour;renderBook()});
+  elSend.addEventListener('click',function(e){
+    var name=document.getElementById('fName').value.trim(),phone=document.getElementById('fPhone').value.trim(),msg='';
+    if(!st.svc)msg='Elige una sesión.';else if(!st.mode)msg='Elige presencial u online.';else if(st.day===null||!st.hour)msg='Elige día y hora.';
+    else if(name.length<2)msg='Escribe tu nombre.';else if(phone.replace(/\D/g,'').length<9)msg='Escribe un móvil de 9 cifras.';
+    if(msg){e.preventDefault();elErr.textContent=msg;elErr.hidden=false;return}
+    elErr.hidden=true;
+    var d=DAYS[st.day],text='Hola, quiero reservar en Alma Lunar:\n• '+st.svc[0]+' ('+st.svc[3]+'€)\n• '+st.mode+'\n• '+WD[d.getDay()]+' '+d.getDate()+' de '+MO[d.getMonth()]+' a las '+st.hour+'\n• '+name+' · '+phone;
+    elSend.href='https://wa.me/'+WA+'?text='+encodeURIComponent(text);elSend.target='_blank';elSend.rel='noopener';
+  });
+  renderBook();
+
+  /* Cielo con estrellas */
+  var c=document.getElementById('sky'),x=c.getContext('2d'),stars=[],reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function size(){var r=c.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);c.width=r.width*dpr;c.height=r.height*dpr;x.setTransform(dpr,0,0,dpr,0,0);
+    stars=[];var n=Math.round(r.width*r.height/2600);for(var i=0;i<n;i++)stars.push({x:Math.random()*r.width,y:Math.random()*r.height,r:Math.random()*1.3+.2,p:Math.random()*6.28,s:.4+Math.random()*1.2});draw(0)}
+  function draw(t){var r=c.getBoundingClientRect();x.clearRect(0,0,r.width,r.height);
+    for(var i=0;i<stars.length;i++){var s=stars[i],a=.35+.65*Math.abs(Math.sin(s.p+t*.0006*s.s));x.globalAlpha=a;x.fillStyle='#F3ECDF';x.beginPath();x.arc(s.x,s.y,s.r,0,6.28);x.fill()}x.globalAlpha=1}
+  function loop(t){draw(t);requestAnimationFrame(loop)}
+  size();window.addEventListener('resize',size);if(!reduce)requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

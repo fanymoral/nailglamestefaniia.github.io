@@ -635,7 +635,9 @@ function timeToMinsAdmin(t) { var p=t.split(':'); return parseInt(p[0])*60+parse
 // Servicios (los mismos que en reservas.html: si cambias precios allí, cámbialos también aquí)
 var SERVICIOS = [
   {id:'semi', name:'Semipermanente', duration:60, price:'20€', grupo:'Manos'},
+  {id:'semi-ret', name:'Semipermanente + retirada de otro centro', duration:90, price:'25€', grupo:'Manos'},
   {id:'gel', name:'Refuerzo con Gel', duration:60, price:'22€', grupo:'Manos'},
+  {id:'gel-ret', name:'Refuerzo de gel + retirada de otro centro', duration:90, price:'27€', grupo:'Manos'},
   {id:'acrigel', name:'Acrigel', duration:90, price:'30€', grupo:'Manos'},
   {id:'relleno-acri', name:'Relleno de Acrigel', duration:90, price:'27€', grupo:'Manos'},
   {id:'pies', name:'Pies', duration:30, price:'18€', grupo:'Pies'},
@@ -643,7 +645,7 @@ var SERVICIOS = [
   {id:'deco-basic', name:'Decoración básica', duration:0, price:'2€', grupo:'Extras'},
   {id:'deco-mid', name:'Decoración media', duration:0, price:'3€', grupo:'Extras'},
   {id:'deco-full', name:'Nail art completo', duration:30, price:'7€', grupo:'Extras'},
-  {id:'ret-semi', name:'Retirada Semipermanente', duration:30, price:'7€', grupo:'Extras'},
+  {id:'ret-semi', name:'Solo retirada', duration:30, price:'7€', grupo:'Extras'},
   {id:'ret-acri', name:'Retirada Acrigel', duration:30, price:'10€', grupo:'Extras'},
   {id:'ret-pies', name:'Retirada de Pies', duration:15, price:'5€', grupo:'Extras'}
 ];
@@ -1469,6 +1471,9 @@ function cancelFromAgenda(id) {
 function getSvcClass(serviceName) {
   if (!serviceName) return 'svc-other';
   var s = serviceName.toLowerCase();
+  // Combos "X + retirada de otro centro": color del servicio principal
+  if (s.indexOf('+ retirada') >= 0) s = s.split('+ retirada')[0];
+  if (s.indexOf('solo retirada') >= 0) return 'svc-ret-semi';
   if (s.indexOf('retirada') >= 0 && s.indexOf('semi') >= 0) return 'svc-ret-semi';
   if (s.indexOf('retirada') >= 0 && s.indexOf('acri') >= 0) return 'svc-ret-acri';
   if (s.indexOf('acrigel') >= 0) return 'svc-acrigel';

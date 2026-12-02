@@ -175,8 +175,10 @@ var CONFIG = {
     6: []
   },
   services: [
-    {id:"semi",     name:"Semipermanente",           desc:"Semipermanente con nivelación y manicura combinada (sobre todo para uñas cortas). Cutícula impecable, uña lisa y uniforme, limado y forma a tu gusto. Acabado con aceite de cutículas",                duration:60,  price:"20€"},
-    {id:"gel",      name:"Refuerzo con Gel",          desc:"Refuerzo de gel con nivelación y manicura combinada (sobre todo para uñas medias o largas). Fortalece tu uña natural para que crezca sin romperse. Cutícula impecable, uña lisa y uniforme, limado y forma a tu gusto. Acabado con aceite de cutículas",duration:60,  price:"22€"},
+    {id:"semi",     name:"Semipermanente",           desc:"Semipermanente con nivelación y manicura combinada. Cutícula impecable, uña lisa y uniforme, limado y forma a tu gusto. Acabado con aceite de cutículas",                duration:60,  price:"20€"},
+    {id:"semi-ret", name:"Semipermanente + retirada de otro centro", desc:"Retiro con cuidado el producto que traes de otro centro y te hago tu semipermanente con nivelación y manicura combinada", duration:90, price:"25€"},
+    {id:"gel",      name:"Refuerzo con Gel",          desc:"Refuerzo de gel con nivelación y manicura combinada. Fortalece tu uña natural para que crezca sin romperse. Cutícula impecable, uña lisa y uniforme, limado y forma a tu gusto. Acabado con aceite de cutículas",duration:60,  price:"22€"},
+    {id:"gel-ret",  name:"Refuerzo de gel + retirada de otro centro", desc:"Retiro con cuidado el producto que traes de otro centro y te hago tu refuerzo de gel con nivelación y manicura combinada", duration:90, price:"27€"},
     {id:"acrigel",  name:"Acrigel",                   desc:"Alargamiento de uñas con acrigel y manicura combinada. Tú eliges el largo y la forma, y quedan unas uñas resistentes, ligeras y de aspecto natural. Acabado con aceite de cutículas",               duration:90,  price:"30€"},
     {id:"relleno-acri", name:"Relleno de Acrigel",     desc:"Mantenimiento y relleno de tu acrigel para mantenerlo perfecto",duration:90, price:"27€"},
     {id:"pies",     name:"Pies",                      desc:"Tratamiento y esmaltado semipermanente en pies",           duration:30,  price:"18€"},
@@ -184,7 +186,7 @@ var CONFIG = {
     {id:"deco-basic", name:"Decoración básica",      desc:"Efecto cromado, línea, puntos, degradados, efecto glitter o 3D en una uña",                                                                         duration:0,  price:"2€"},
     {id:"deco-mid",   name:"Decoración media",       desc:"Efecto mármol, flores, líneas geométricas en todas las uñas",                                                                                          duration:0,  price:"3€"},
     {id:"deco-full",  name:"Nail art completo",       desc:"Diseños elaborados a mano, pedrería, perlas, efecto 3D, encapsulado de flores secas, combinación de múltiples técnicas o diseño totalmente personalizado", duration:30, price:"7€"},
-    {id:"ret-semi", name:"Retirada Semipermanente",   desc:"Retirada segura del esmalte semipermanente",duration:30,  price:"7€"},
+    {id:"ret-semi", name:"Solo retirada",   desc:"Solo retirada del esmalte, con limado de la uña y una base de vitamina",duration:30,  price:"7€"},
     {id:"ret-acri", name:"Retirada Acrigel",          desc:"Retirada completa de acrigel",              duration:30,  price:"10€"},
     {id:"ret-pies", name:"Retirada de Pies",          desc:"Retirada del esmalte semipermanente de los pies", duration:15,  price:"5€"}
   ]
@@ -301,7 +303,7 @@ function esc(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,
 // Duración total real de la cita (incluye +15 min si hay más de 4 uñas rotas)
 function getTotalDur() {
   var d = state.services.reduce(function(a,s){return a+s.duration;},0);
-  var hasBroken = state.services.some(function(s){ return s.id==='semi' || s.id==='gel'; });
+  var hasBroken = state.services.some(function(s){ return /^(semi|gel)(-ret)?$/.test(s.id); });
   if (hasBroken && state.brokenNails > 4) d += 15;
   return d;
 }
@@ -506,7 +508,7 @@ function render() {
 
 function renderStep1() {
   var groups = [
-    { label: '💅 Manos', ids: ['semi','gel','acrigel','relleno-acri'] },
+    { label: '💅 Manos', ids: ['semi','semi-ret','gel','gel-ret','acrigel','relleno-acri'] },
     { label: '🦶 Pies', ids: ['pies','pedicura'] },
     { label: '✨ Extras', ids: ['deco-basic','deco-mid','deco-full','ret-semi','ret-acri','ret-pies'] }
   ];
@@ -530,7 +532,7 @@ function renderStep1() {
       +'</div>';
   }).join('');
 
-  var hasBrokenService = state.services.some(function(s){ return s.id==='semi' || s.id==='gel'; });
+  var hasBrokenService = state.services.some(function(s){ return /^(semi|gel)(-ret)?$/.test(s.id); });
   var totalDur = state.services.reduce(function(a,s){return a+s.duration;},0);
   if (hasBrokenService && state.brokenNails > 4) totalDur += 15;
   var totalPrice = state.services.map(function(s){return s.price;}).join(' + ');
@@ -786,7 +788,7 @@ function renderSuccess() {
 
 function bind() {
   // Servicios "base" alternativos entre sí: solo uno de estos a la vez
-  var BASE_SERVICES = ['semi','gel','acrigel','relleno-acri'];
+  var BASE_SERVICES = ['semi','semi-ret','gel','gel-ret','acrigel','relleno-acri'];
   var DECO_SERVICES = ['deco-basic','deco-mid','deco-full'];
   document.querySelectorAll('.service-btn').forEach(function(btn){
     btn.addEventListener('click',function(){
@@ -811,7 +813,7 @@ function bind() {
         }
         state.services.push(svc);
         // Show broken nails modal when semi or gel is selected
-        if (svc.id === 'semi' || svc.id === 'gel') {
+        if (/^(semi|gel)(-ret)?$/.test(svc.id)) {
           state.showBrokenModal = true;
         }
         // Show deco advice modal when decoration is selected
@@ -819,7 +821,7 @@ function bind() {
           state.showDecoModal = true;
         }
       }
-      if (!state.services.some(function(s){ return s.id==='semi' || s.id==='gel'; })) state.brokenNails = 0;
+      if (!state.services.some(function(s){ return /^(semi|gel)(-ret)?$/.test(s.id); })) state.brokenNails = 0;
       state.date=null; state.time=null;
       render();
     });

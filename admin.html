@@ -649,6 +649,9 @@ var SERVICIOS = [
   {id:'ret-acri', name:'Retirada Acrigel', duration:30, price:'10€', grupo:'Extras'},
   {id:'ret-pies', name:'Retirada de Pies', duration:15, price:'5€', grupo:'Extras'}
 ];
+// Desde el 1 de enero de 2027: refuerzo de gel a 25€ (con retirada, 30€)
+(function(){ var d=new Date(), h=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  if (h >= '2027-01-01') SERVICIOS.forEach(function(s){ if (s.id==='gel') s.price='25€'; if (s.id==='gel-ret') s.price='30€'; }); })();
 var PRECIO_ARREGLO = 1; // € por uña
 function arreglosDeTexto(texto) {
   var m = String(texto||'').match(/Arreglo de uña x(\d+)/);
@@ -968,6 +971,23 @@ function ingresoCita(c) {
 }
 function deudaEnCita(c) { var m = String(c.Notas||'').match(RE_DEUDA); return m ? (parseFloat(m[1].replace(',','.'))||0) : 0; }
 
+// Precios de bonos desde el 1 de enero de 2027 (se usan para citas de 2027 en adelante)
+var DESDE_PRECIOS_2027 = '2027-01-01';
+var BONOS_PRECIOS_2027 = {
+  'Bono 3 Semipermanentes': 54,
+  'Bono 3 Refuerzo con Gel': 69,
+  'Bono 3 Pies': 48,
+  'Bono 3 Acrigel': 84,
+  'Bono 3 Refuerzo Gel + Semi Pies': 123,
+  'Bono 3 Semi Manos + Semi Pies': 108
+};
+// Cuenta el día en que se RESERVÓ la cita (el ID es la hora de la reserva). Si no se sabe, el día de la cita.
+// Así las citas de enero reservadas antes del 1 de enero mantienen el precio viejo.
+function preciosBonosDe(fecha, id){
+  var n = Number(id), reservada = (n > 1e12 && n < 1e13) ? new Date(n) : null;
+  if (reservada) return reservada >= new Date(2027,0,1) ? BONOS_PRECIOS_2027 : BONOS_PRECIOS;
+  return String(fecha||'') >= DESDE_PRECIOS_2027 ? BONOS_PRECIOS_2027 : BONOS_PRECIOS;
+}
 var BONOS_PRECIOS = {
   'Bono 3 Semipermanentes': 50,
   'Bono 3 Refuerzo con Gel': 55,
@@ -1011,7 +1031,8 @@ function calcTotalCita(c) {
   var esBono = esCitaBono(c);
   if (!esBono) return { total: parsePrice(c.Precio), label: Math.round(parsePrice(c.Precio))+'€', esBono: false };
   var tipoBono = tipoBonoActual(c);
-  var bonoPrecio = tipoBono && BONOS_PRECIOS[tipoBono] ? BONOS_PRECIOS[tipoBono] : parsePrice(c.Precio);
+  var tabla = preciosBonosDe(c.Fecha, c.ID);
+  var bonoPrecio = tipoBono && tabla[tipoBono] ? tabla[tipoBono] : parsePrice(c.Precio);
   var clienta = elegirClientaBono(c);
   var num = 1;
   var dig = function(t){ return String(t||'').replace(/\D/g,'').slice(-9); };

@@ -996,15 +996,52 @@ var BONOS_PRECIOS = {
   'Bono 3 Refuerzo Gel + Semi Pies': 105,
   'Bono 3 Semi Manos + Semi Pies': 100
 };
-// En una cita con bono, el bono cubre el servicio; las decoraciones, retiradas y uñas rotas se cobran aparte
-function preciosBono(c) {
-  var nombres = String(c.Servicio||'').split(' + ');
+// Qué servicios cubre cada bono (por id). Lo demás se cobra aparte.
+var BONO_CUBRE = {
+  'Bono 3 Semipermanentes': ['semi','semi-ret'],
+  'Bono 3 Refuerzo con Gel': ['gel','gel-ret'],
+  'Bono 3 Pies': ['pies'],
+  'Bono 3 Acrigel': ['acrigel','relleno-acri'],
+  'Bono 3 Refuerzo Gel + Semi Pies': ['gel','gel-ret','pies'],
+  'Bono 3 Semi Manos + Semi Pies': ['semi','semi-ret','pies']
+};
+// Parte de un servicio "con retirada de otro centro" que es la retirada (se cobra aparte)
+var BASE_DE_COMBO = {'semi-ret':'semi', 'gel-ret':'gel'};
+// Separa "Semipermanente + retirada de otro centro + Pedicura Spa" en servicios conocidos
+function serviciosDeCita(c) {
+  var trozos = String(c.Servicio||'').split(' + ').map(function(t){ return t.trim(); });
+  var out = [], i = 0;
+  while (i < trozos.length) {
+    var svc = null, usados = 1;
+    for (var k = trozos.length - i; k >= 1; k--) {
+      var nombre = trozos.slice(i, i+k).join(' + ');
+      var f = SERVICIOS.find(function(s){ return s.name === nombre; });
+      if (f) { svc = f; usados = k; break; }
+    }
+    out.push({nombre: trozos.slice(i, i+usados).join(' + '), svc: svc});
+    i += usados;
+  }
   var precios = String(c.Precio||'').split(' + ');
+  out.forEach(function(o, j){
+    o.precio = (precios.length === out.length) ? parsePrice(precios[j]) : (o.svc ? parsePrice(o.svc.price) : 0);
+  });
+  if (precios.length !== out.length && out.length === 1) out[0].precio = parsePrice(c.Precio) || out[0].precio;
+  return out;
+}
+// En una cita con bono, el bono cubre su servicio; lo demás (otro servicio, decoraciones, retiradas, uñas rotas) se cobra aparte
+function preciosBono(c, tipoBono) {
+  var cubre = BONO_CUBRE[tipoBono] || null;
   var extras = 0;
-  var partes = nombres.map(function(n, i){
-    var svc = SERVICIOS.find(function(s){ return s.name === n.trim(); });
-    var p = parsePrice(precios[i] || (svc ? svc.price : '0'));
-    if ((svc && svc.grupo === 'Extras') || /^Arreglo de uña/.test(n.trim())) { extras += p; return Math.round(p)+'€'; }
+  var partes = serviciosDeCita(c).map(function(o){
+    var svc = o.svc, p = o.precio, id = svc ? svc.id : '';
+    var esExtra = (svc && svc.grupo === 'Extras') || /^Arreglo de uña/.test(o.nombre);
+    var cubierto = !esExtra && (cubre ? cubre.indexOf(id) >= 0 : true);
+    if (!cubierto) { extras += p; return Math.round(p)+'€'; }
+    if (BASE_DE_COMBO[id]) {
+      var base = SERVICIOS.find(function(s){ return s.id === BASE_DE_COMBO[id]; });
+      var ret = Math.max(0, p - (base ? parsePrice(base.price) : p));
+      if (ret) { extras += ret; return Math.round(ret)+'€ retirada'; }
+    }
     return '0€';
   });
   var rotas = String(c.Notas||'').match(/(\d+)\s*uña\(s\) rota/);
@@ -1052,7 +1089,7 @@ function calcTotalCita(c) {
     num = Math.max(0, suyas.findIndex(function(x){ return String(x.ID) === String(c.ID); })) + 1;
   }
   num = (((num - 1) % 3) + 3) % 3 + 1;
-  var pb = preciosBono(c), ex = pb.extras, exTxt = ex ? ' + '+Math.round(ex)+'€ extras' : '';
+  var pb = preciosBono(c, tipoBono), ex = pb.extras, exTxt = ex ? ' + '+Math.round(ex)+'€ extras' : '';
   if (num === 1) return { total: bonoPrecio + ex, label: Math.round(bonoPrecio + ex)+'€ (bono completo '+bonoPrecio+'€'+exTxt+')', esBono: true, sesion: '1ª sesión', precioServicio: pb.texto };
   return { total: ex, label: Math.round(ex)+'€ ('+num+'ª sesión bono'+exTxt+')', esBono: true, sesion: num+'ª sesión', precioServicio: pb.texto };
 }
@@ -1911,10 +1948,15 @@ function guardarDeuda(c, euros) {
   var tel = dig(c['Teléfono']||c.Telefono), nom = (c.Nombre||'').toLowerCase().trim();
   var citasP = [];
   if (euros > 0 && c.ID) {
-    var n1 = obsConDeuda(c.Notas, euros);
-    app.citas.forEach(function(x){ if (String(x.ID)===String(c.ID)) x.Notas = n1; });
-    if (app.modal && String(app.modal.ID)===String(c.ID)) app.modal.Notas = n1;
-    citasP.push(apiPatch('Citas','ID',c.ID,{Notas: n1}));
+    // Si ya hay una cita suya con la deuda apuntada, se cambia en esa (para no restarla dos veces)
+    var conDeuda = app.citas.filter(function(x){
+      return RE_DEUDA.test(String(x.Notas||'')) && ((tel && dig(x['Teléfono']||x.Telefono) === tel) || (nom && (x.Nombre||'').toLowerCase().trim() === nom));
+    });
+    var destino = conDeuda.length ? conDeuda[0] : c;
+    var n1 = obsConDeuda(destino.Notas, euros);
+    app.citas.forEach(function(x){ if (String(x.ID)===String(destino.ID)) x.Notas = n1; });
+    if (app.modal && String(app.modal.ID)===String(destino.ID)) app.modal.Notas = n1;
+    citasP.push(apiPatch('Citas','ID',destino.ID,{Notas: n1}));
   } else if (!(euros > 0)) {
     app.citas.forEach(function(x){
       if (!RE_DEUDA.test(String(x.Notas||''))) return;
@@ -1941,6 +1983,8 @@ function renderDeudaCita(c) {
   var d = deudaDeCita(c);
   if (d > 0) return '<div class="modal-row" style="background:#FFF3E0;border-radius:10px;padding:0.6rem 0.7rem;margin:0.3rem 0;"><span class="modal-label" style="color:#B45309;font-weight:500;">💸 Te debe</span>'
     +'<span style="text-align:right;"><strong style="color:#B45309;font-size:1.05rem;">'+d+'€</strong><br>'
+    +'<span style="display:inline-flex;gap:0.3rem;align-items:center;margin-top:0.35rem;"><input id="deudaInput" type="number" min="0" step="0.5" value="'+d+'" style="width:64px;border:1.5px solid #F5C08A;border-radius:6px;padding:0.2rem 0.35rem;font-family:DM Sans,sans-serif;">'
+    +'<button id="deudaApuntarBtn" style="font-size:0.72rem;padding:0.3rem 0.6rem;background:none;border:1.5px solid #B45309;color:#B45309;border-radius:8px;cursor:pointer;font-family:DM Sans,sans-serif;">Cambiar</button></span><br>'
     +'<button id="deudaPagadaBtn" style="margin-top:0.35rem;font-size:0.75rem;padding:0.3rem 0.7rem;background:#4CAF50;border:none;color:#fff;border-radius:8px;cursor:pointer;font-family:DM Sans,sans-serif;">✅ Ya me ha pagado</button></span></div>';
   return '<div class="modal-row"><span class="modal-label">💸 Me debe</span><span style="display:inline-flex;gap:0.3rem;align-items:center;">'
     +'<input id="deudaInput" type="number" min="0" step="0.5" placeholder="€" style="width:70px;border:1.5px solid var(--blush);border-radius:6px;padding:0.25rem 0.4rem;font-family:DM Sans,sans-serif;">'
@@ -2538,6 +2582,7 @@ function bindEvents() {
   var dab = document.getElementById('deudaApuntarBtn');
   if (dab) dab.addEventListener('click', function(){
     var v = parseFloat(String(document.getElementById('deudaInput').value||'').replace(',','.'));
+    if (v === 0) { if (confirm('¿Ya no te debe nada? Se quitará la deuda.')) guardarDeuda(app.modal, 0).catch(function(){ alert('No se ha podido guardar. Inténtalo otra vez.'); loadData(); }); return; }
     if (!(v > 0)) { alert('Pon cuánto te debe, en euros.'); return; }
     guardarDeuda(app.modal, v).catch(function(){ alert('No se ha podido guardar. Inténtalo otra vez.'); loadData(); });
   });

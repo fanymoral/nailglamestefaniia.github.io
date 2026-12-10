@@ -164,6 +164,7 @@
   .agenda-appt .aa-name { font-weight: 500; pointer-events: none; }
   .agenda-appt .aa-service { opacity: 0.85; pointer-events: none; }
   .agenda-appt .aa-dur { font-weight: 400; opacity: 0.75; }
+  .agenda-appt .aa-prod { font-style: italic; opacity: 0.9; pointer-events: none; }
   /* Service colors */
   .svc-semi     { background: #F2C4D8; border-left: 3px solid #E8829F; color: #3A1A28; }
   .svc-gel      { background: #C8E6C9; border-left: 3px solid #66BB6A; color: #1B3A1C; }
@@ -1029,8 +1030,22 @@ function serviciosDeCita(c) {
   return out;
 }
 // En una cita con bono, el bono cubre su servicio; lo demás (otro servicio, decoraciones, retiradas, uñas rotas) se cobra aparte
+// Reconoce el tipo de bono aunque esté escrito un poco distinto ("Bono gel", "bono-gel", "Refuerzo de Gel"...)
+function claveBono(tipo) {
+  if (BONO_CUBRE[tipo]) return tipo;
+  var t = String(tipo||'').toLowerCase();
+  if (!t || t === 'si') return '';
+  var pies = /pies|pedi/.test(t), acri = /acri/.test(t), gel = !acri && /gel|refuerzo/.test(t), semi = /semi/.test(t.replace(/semi\s*pies/g,''));
+  if (acri) return 'Bono 3 Acrigel';
+  if (gel && pies) return 'Bono 3 Refuerzo Gel + Semi Pies';
+  if (gel) return 'Bono 3 Refuerzo con Gel';
+  if (semi && pies) return 'Bono 3 Semi Manos + Semi Pies';
+  if (semi) return 'Bono 3 Semipermanentes';
+  if (pies) return 'Bono 3 Pies';
+  return '';
+}
 function preciosBono(c, tipoBono) {
-  var cubre = BONO_CUBRE[tipoBono] || null;
+  var cubre = BONO_CUBRE[claveBono(tipoBono)] || null;
   var extras = 0;
   var partes = serviciosDeCita(c).map(function(o){
     var svc = o.svc, p = o.precio, id = svc ? svc.id : '';
@@ -1069,7 +1084,7 @@ function calcTotalCita(c) {
   if (!esBono) return { total: parsePrice(c.Precio), label: Math.round(parsePrice(c.Precio))+'€', esBono: false };
   var tipoBono = tipoBonoActual(c);
   var tabla = preciosBonosDe(c.Fecha, c.ID);
-  var bonoPrecio = tipoBono && tabla[tipoBono] ? tabla[tipoBono] : parsePrice(c.Precio);
+  var bonoPrecio = tipoBono && tabla[claveBono(tipoBono)] ? tabla[claveBono(tipoBono)] : parsePrice(c.Precio);
   var clienta = elegirClientaBono(c);
   var num = 1;
   var dig = function(t){ return String(t||'').replace(/\D/g,'').slice(-9); };
@@ -1696,6 +1711,7 @@ function renderAgenda() {
           +'<div class="aa-time">'+esc(c.Hora)+(hasBono?' 🎟️':'')+'<span class="aa-dur"> · '+durLabel+'</span></div>'
           +'<div class="aa-name">'+esc(c.Nombre)+(metodoPago(c)==='Bizum'?' 📱':'')+(deudaDeCita(c)>0?' 💸':'')+'</div>'
           +'<div class="aa-service">'+esc(c.Servicio)+'</div>'
+          +(productoDeCita(c)?'<div class="aa-prod">💅 '+esc(productoDeCita(c))+'</div>':'')
           +'</div>';
       }).join('');
 
@@ -1942,6 +1958,20 @@ function fichaDeCita(c) {
       || (app.clientas||[]).find(function(x){ return nom && (x.Nombre||'').toLowerCase().trim() === nom; }) || null;
 }
 function deudaDeCita(c) { return deudaDe(fichaDeCita(c)); }
+// Producto que le pones a la clienta (se guarda en su ficha, campo «Producto»)
+function productoDeCita(c) { var cl = fichaDeCita(c); return cl ? String(cl.Producto||'').trim() : ''; }
+function renderProductoCita(c) {
+  return '<div class="modal-row"><span class="modal-label">💅 Producto</span><span style="display:inline-flex;gap:0.3rem;align-items:center;max-width:65%;">'
+    +'<input id="productoInput" type="text" value="'+esc(productoDeCita(c))+'" placeholder="Ej: base rubber rosa" style="width:100%;min-width:120px;border:1.5px solid var(--blush);border-radius:6px;padding:0.25rem 0.4rem;font-family:DM Sans,sans-serif;">'
+    +'<button id="productoGuardarBtn" style="font-size:0.72rem;padding:0.3rem 0.6rem;background:none;border:1.5px solid var(--rose);color:var(--rose);border-radius:8px;cursor:pointer;font-family:DM Sans,sans-serif;">Guardar</button></span></div>';
+}
+function guardarProducto(c, texto) {
+  var cl = fichaDeCita(c);
+  if (cl) { cl.Producto = texto; render(); return apiPatch('Clientas','Nombre',cl.Nombre,{Producto: texto}); }
+  var nueva = {Nombre: c.Nombre||'', 'Teléfono': c['Teléfono']||c.Telefono||'', Producto: texto};
+  app.clientas.push(nueva); render();
+  return apiPost('Clientas', nueva);
+}
 function guardarDeuda(c, euros) {
   // En la cita: apuntar la deuda (resta de ingresos) o, si ya ha pagado, quitarla de todas sus citas (vuelve a sumar)
   var dig = function(t){ return String(t||'').replace(/\D/g,'').slice(-9); };
@@ -2167,6 +2197,7 @@ function renderModal() {
     +bonoDeCita(c)
     +(!isCancelled ? renderModalAddBono(c) : '')
     +(!isCancelled ? renderPago(c) : '')
+    +renderProductoCita(c)
     +renderDeudaCita(c)
     +(notasSinPago(c.Notas)?'<div class="modal-row"><span class="modal-label">Notas</span><span style="max-width:60%;text-align:right">'+esc(notasSinPago(notasConBono(c)))+'</span></div>':'')
     +'<div class="modal-row"><span class="modal-label">Estado</span><span>'+(isCancelled?'❌ Cancelada':(isCompleted?'✅ Completada':'✓ Confirmada'))+'</span></div>'
@@ -2578,6 +2609,12 @@ function bindEvents() {
   if (dpb) dpb.addEventListener('click', function(){
     if (!confirm('¿Marcar la deuda como pagada?')) return;
     guardarDeuda(app.modal, 0).catch(function(){ alert('No se ha podido guardar. Inténtalo otra vez.'); loadData(); });
+  });
+  var pgb = document.getElementById('productoGuardarBtn');
+  if (pgb) pgb.addEventListener('click', function(){
+    var v = String(document.getElementById('productoInput').value||'').trim();
+    pgb.disabled = true; pgb.textContent = 'Guardando…';
+    guardarProducto(app.modal, v).catch(function(){ alert('No se ha podido guardar. Inténtalo otra vez.'); loadData(); });
   });
   var dab = document.getElementById('deudaApuntarBtn');
   if (dab) dab.addEventListener('click', function(){

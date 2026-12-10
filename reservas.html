@@ -429,16 +429,16 @@ function hoyISO2027(){ var d=new Date(); return d.getFullYear()+'-'+String(d.get
 var PRECIOS_2027 = hoyISO2027() >= DESDE_PRECIOS_2027;
 if (PRECIOS_2027) {
   CONFIG.services.forEach(function(s){
-    if (s.id === 'gel') s.price = '25€';
-    if (s.id === 'gel-ret') s.price = '30€';
+    if (s.id === 'gel') s.price = '23€';
+    if (s.id === 'gel-ret') s.price = '28€';
   });
 }
 var BONOS = PRECIOS_2027 ? [
   {id:'bono-semi', name:'Bono 3 Semipermanentes', normal:'60€', precio:'54€', ahorro:'6€'},
-  {id:'bono-gel',  name:'Bono 3 Refuerzo con Gel', normal:'75€', precio:'69€', ahorro:'6€'},
+  {id:'bono-gel',  name:'Bono 3 Refuerzo con Gel', normal:'69€', precio:'63€', ahorro:'6€'},
   {id:'bono-pies', name:'Bono 3 Pies', normal:'54€', precio:'48€', ahorro:'6€'},
   {id:'bono-acri', name:'Bono 3 Acrigel', normal:'90€', precio:'84€', ahorro:'6€'},
-  {id:'bono-gel-pies', name:'Bono 3 Refuerzo Gel + Semi Pies', normal:'129€', precio:'123€', ahorro:'6€'},
+  {id:'bono-gel-pies', name:'Bono 3 Refuerzo Gel + Semi Pies', normal:'123€', precio:'117€', ahorro:'6€'},
   {id:'bono-semi-pies', name:'Bono 3 Semi Manos + Semi Pies', normal:'114€', precio:'108€', ahorro:'6€'}
 ] : [
   {id:'bono-semi', name:'Bono 3 Semipermanentes', normal:'60€', precio:'50€', ahorro:'10€'},

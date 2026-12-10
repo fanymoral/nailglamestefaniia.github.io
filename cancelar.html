@@ -97,9 +97,9 @@ var SERVICIOS = [
   {id:'ret-acri', name:'Retirada Acrigel', duration:30, price:'10€', grupo:'Extras'},
   {id:'ret-pies', name:'Retirada de Pies', duration:15, price:'5€', grupo:'Extras'}
 ];
-// Desde el 1 de enero de 2027: refuerzo de gel a 25€ (con retirada, 30€)
+// Desde el 1 de enero de 2027: refuerzo de gel a 23€ (con retirada, 28€)
 (function(){ var d=new Date(), h=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  if (h >= '2027-01-01') SERVICIOS.forEach(function(s){ if (s.id==='gel') s.price='25€'; if (s.id==='gel-ret') s.price='30€'; }); })();
+  if (h >= '2027-01-01') SERVICIOS.forEach(function(s){ if (s.id==='gel') s.price='23€'; if (s.id==='gel-ret') s.price='28€'; }); })();
 var BASE_SERVICES = ['semi','semi-ret','gel','gel-ret','acrigel','relleno-acri'];
 var DECO_SERVICES = ['deco-basic','deco-mid','deco-full'];
 // Horario por defecto (el mismo que reservas.html); si en el panel has guardado otro, se usa ese

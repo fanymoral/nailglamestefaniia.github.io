@@ -83,9 +83,9 @@ var state = { step: 'form', telefono: '', citas: [], cancelando: false, cancelad
 // Servicios (los mismos que en reservas.html: si cambias precios allí, cámbialos también aquí)
 var SERVICIOS = [
   {id:'semi', name:'Semipermanente', duration:60, price:'20€', grupo:'Manos'},
-  {id:'semi-ret', name:'Semipermanente + retirada de otro centro', duration:60, price:'25€', grupo:'Manos'},
+  {id:'semi-ret', name:'Semipermanente + retirada de otro centro', duration:60, price:'23€', grupo:'Manos'},
   {id:'gel', name:'Refuerzo con Gel', duration:60, price:'22€', grupo:'Manos'},
-  {id:'gel-ret', name:'Refuerzo de gel + retirada de otro centro', duration:60, price:'27€', grupo:'Manos'},
+  {id:'gel-ret', name:'Refuerzo de gel + retirada de otro centro', duration:60, price:'25€', grupo:'Manos'},
   {id:'acrigel', name:'Acrigel', duration:90, price:'30€', grupo:'Manos'},
   {id:'relleno-acri', name:'Relleno de Acrigel', duration:90, price:'27€', grupo:'Manos'},
   {id:'pies', name:'Pies', duration:30, price:'18€', grupo:'Pies'},
@@ -97,9 +97,9 @@ var SERVICIOS = [
   {id:'ret-acri', name:'Retirada Acrigel', duration:30, price:'10€', grupo:'Extras'},
   {id:'ret-pies', name:'Retirada de Pies', duration:15, price:'5€', grupo:'Extras'}
 ];
-// Desde el 1 de enero de 2027: refuerzo de gel a 23€ (con retirada, 28€)
+// Desde el 1 de enero de 2027: refuerzo de gel a 23€ (con retirada, 26€)
 (function(){ var d=new Date(), h=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  if (h >= '2027-01-01') SERVICIOS.forEach(function(s){ if (s.id==='gel') s.price='23€'; if (s.id==='gel-ret') s.price='28€'; }); })();
+  if (h >= '2027-01-01') SERVICIOS.forEach(function(s){ if (s.id==='gel') s.price='23€'; if (s.id==='gel-ret') s.price='26€'; }); })();
 var BASE_SERVICES = ['semi','semi-ret','gel','gel-ret','acrigel','relleno-acri'];
 var DECO_SERVICES = ['deco-basic','deco-mid','deco-full'];
 // Horario por defecto (el mismo que reservas.html); si en el panel has guardado otro, se usa ese

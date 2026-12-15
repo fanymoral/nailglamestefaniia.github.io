@@ -245,10 +245,43 @@ function pintarTarjetaInfo(codigo) {
     var cur = ((document.getElementById('iGiftCode')||{value:''}).value||'').trim().toUpperCase().replace(/\s+/g,'');
     if (cur !== codigo) return;
     var r = textoTarjeta(t); box.textContent = r.txt; box.style.color = r.ok ? 'var(--espresso)' : '#B3261E';
+    usarTarjeta(t);
   });
+}
+// Qué servicios de la reserva corresponden al regalo de la tarjeta
+function serviciosDeTarjeta(regalo) {
+  var limpiar = function(x){ return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(); };
+  var r = limpiar(regalo), porId = function(id){ return CONFIG.services.filter(function(s){ return s.id===id; })[0]; };
+  if (!r) return [];
+  if (/semi.*manos.*pies|manos.*\+.*pies/.test(r)) return [porId('semi'), porId('pies')].filter(Boolean);
+  var exacto = CONFIG.services.filter(function(s){ return limpiar(s.name)===r; });
+  if (exacto.length) return exacto.slice(0,1);
+  var alias = {'refuerzo con gel':'gel','refuerzo':'gel','semi':'semi','pedicura':'pedicura','acrigel':'acrigel'};
+  for (var k in alias) if (r.indexOf(k)===0) return [porId(alias[k])].filter(Boolean);
+  return [];
+}
+// Tarjeta de un servicio: se elige ese servicio y pasa directa a los días y horas libres.
+// Tarjeta de dinero: se queda en los servicios (con sus precios) y se ve el saldo.
+function usarTarjeta(t) {
+  if (!t || t.estado!=='activa' || t.tipo!=='servicio' || state.step!==1 || state.services.length) return;
+  var svcs = serviciosDeTarjeta(t.regalo);
+  if (!svcs.length) return;
+  state.services = svcs.slice();
+  state.bonoShown = true; // a quien viene con un regalo no le saltamos con los bonos
+  render();
+  var b1 = document.getElementById('btn1');
+  if (b1) b1.click();
 }
 document.addEventListener('change', function(e){
   if (e.target && e.target.id==='iGiftCode') pintarTarjetaInfo((e.target.value||'').trim().toUpperCase().replace(/\s+/g,''));
+});
+// En cuanto el código está completo (NG-1234), se comprueba sin esperar a salir de la casilla
+var giftTimer = null;
+document.addEventListener('input', function(e){
+  if (!e.target || e.target.id!=='iGiftCode') return;
+  var c = (e.target.value||'').trim().toUpperCase().replace(/\s+/g,'');
+  clearTimeout(giftTimer);
+  if (/^[A-Z]{2}-?\d{4}$/.test(c)) giftTimer = setTimeout(function(){ pintarTarjetaInfo(c); }, 400);
 });
 
 function fetchJSON(url, intentos, opts) {
@@ -690,7 +723,9 @@ function renderStep2() {
       +'</div>';
   }
   var bonoModalHtml = state.showBonoModal ? renderBonoModal() : '';
-  return bonoModalHtml+'<div class="card"><div class="card-title">Elige tu fecha<small>Días disponibles según tu horario</small></div>'
+  var gt = state.giftCode && giftCache[state.giftCode];
+  var avisoRegalo = (gt && gt.estado==='activa' && gt.tipo==='servicio') ? '<div class="info-banner" style="margin-bottom:1rem">🎁 <strong>Tu tarjeta regalo: '+esc(gt.regalo)+'.</strong> Ya está elegido, solo tienes que escoger día y hora.</div>' : '';
+  return bonoModalHtml+avisoRegalo+'<div class="card"><div class="card-title">Elige tu fecha<small>Días disponibles según tu horario</small></div>'
     +'<div class="calendar-header"><button class="nav-btn" id="prevM">‹</button><div class="month-title">'+mNames[state.month]+' '+state.year+'</div><button class="nav-btn" id="nextM">›</button></div>'
     +'<div class="calendar-grid">'+dNames.map(function(n){return '<div class="cal-day-name">'+n+'</div>';}).join('')+cells+'</div>'
     +(hayCompletos?'<div class="cal-legend"><span><i style="background:#F7EEF1;border:1px solid #E8D3DB"></i>Completo: ya no quedan huecos para tu servicio</span></div>':'')

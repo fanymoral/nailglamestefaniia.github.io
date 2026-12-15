@@ -607,7 +607,11 @@ function renderStep1() {
   var modalHtml = state.showBrokenModal ? renderBrokenModal() : '';
   var decoModalHtml = state.showDecoModal ? renderDecoModal() : '';
 
-  return '<div class="card"><div class="card-title">Elige tus servicios<small>Puedes seleccionar más de uno</small></div><div class="services-grid">'+btns+'</div>'
+  // Tarjeta regalo arriba del todo, antes de elegir servicio
+  var regalo = '<div class="card" style="margin-bottom:1rem"><div class="card-title">🎁 ¿Te han regalado una tarjeta?<small>Mete tu código de tarjeta regalo (opcional)</small></div>'
+    +'<input class="form-input" id="iGiftCode" type="text" placeholder="Ej: NG-1234" value="'+esc(state.giftCode)+'" maxlength="12" autocomplete="off" style="text-transform:uppercase">'
+    +'<div id="giftInfo" style="font-size:0.82rem;margin-top:0.4rem;line-height:1.4"></div></div>';
+  return regalo + '<div class="card"><div class="card-title">Elige tus servicios<small>Puedes seleccionar más de uno</small></div><div class="services-grid">'+btns+'</div>'
     +summaryHtml
     +'<div style="margin-top:1.5rem"><button class="btn-primary" id="btn1"'+(state.services.length?'':' disabled')+'>Continuar →</button></div>'
     +'</div>'
@@ -741,7 +745,6 @@ function renderStep3() {
 
     +'<div class="form-row"><label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;font-size:0.85rem;color:var(--espresso)"><input type="checkbox" id="iHasBono" '+(state.hasBono?'checked':'')+' style="width:18px;height:18px;accent-color:var(--rose)"> 🎟️ Tengo un bono</label></div>'
     +(state.hasBono?'<div class="form-row"><label class="form-label">¿Qué tipo de bono?</label><select class="form-input" id="iBonoType"><option value="">Selecciona...</option><option value="Bono 3 Semipermanentes" '+(state.bonoType==="Bono 3 Semipermanentes"?'selected':'')+'>Bono 3 Semipermanentes (50€)</option><option value="Bono 3 Refuerzo con Gel" '+(state.bonoType==="Bono 3 Refuerzo con Gel"?'selected':'')+'>Bono 3 Refuerzo con Gel (55€)</option><option value="Bono 3 Pies" '+(state.bonoType==="Bono 3 Pies"?'selected':'')+'>Bono 3 Pies (48€)</option><option value="Bono 3 Acrigel" '+(state.bonoType==="Bono 3 Acrigel"?'selected':'')+'>Bono 3 Acrigel (78€)</option><option value="Bono 3 Refuerzo Gel + Semi Pies" '+(state.bonoType==="Bono 3 Refuerzo Gel + Semi Pies"?'selected':'')+'>Bono 3 Refuerzo Gel + Semi Pies (105€)</option><option value="Bono 3 Semi Manos + Semi Pies" '+(state.bonoType==="Bono 3 Semi Manos + Semi Pies"?'selected':'')+'>Bono 3 Semi Manos + Semi Pies (100€)</option></select></div>':'')
-    +'<div class="form-row"><label class="form-label">🎁 ¿Tienes una tarjeta regalo? (opcional)</label><input class="form-input" id="iGiftCode" type="text" placeholder="Escribe su código, ej: NG-1234" value="'+esc(state.giftCode)+'" maxlength="12" style="text-transform:uppercase"><div id="giftInfo" style="font-size:0.82rem;margin-top:0.4rem;line-height:1.4"></div></div>'
     +'<div class="form-row"><label class="form-label">¿Algo que deba saber? (opcional)</label><textarea class="form-input" id="iNotes" placeholder="Alergias, preferencias de color...">'+esc(state.notes)+'</textarea></div>'
     +'<div class="info-banner"><strong>📋 Política de cancelación:</strong> Si necesitas cancelar o cambiar tu cita, avísame con al menos <strong>24 horas de antelación</strong> por WhatsApp. Las inasistencias repetidas sin aviso pueden afectar a futuras reservas. ¡Gracias por tu comprensión! 💕</div>'
     +'<div class="info-banner" style="margin-top:0.6rem"><strong>⏰ Puntualidad:</strong> Si llegas con más de 15 minutos de retraso, puede que tengamos que reprogramar tu cita para no afectar a otras clientas.</div>'
@@ -901,6 +904,11 @@ function bind() {
     state.showBrokenModal = true; render();
   });
 
+  var gc=document.getElementById('iGiftCode');
+  if (gc) {
+    gc.addEventListener('input', function(){ state.giftCode=(gc.value||'').trim().toUpperCase().replace(/\s+/g,''); });
+    if (state.giftCode) pintarTarjetaInfo(state.giftCode);
+  }
   var b1=document.getElementById('btn1');
   if (b1) b1.addEventListener('click',function(){
     b1.disabled = true;
@@ -1008,7 +1016,6 @@ function bind() {
     if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){ alert('Revisa tu email, parece que no está bien escrito (o déjalo vacío).'); return; }
     state.email=em;
     state.name=n; state.phone=p; state.notes=document.getElementById('iNotes').value.trim();
-    state.giftCode=((document.getElementById('iGiftCode')||{value:''}).value||'').trim().toUpperCase().replace(/\s+/g,'');
     if (state.giftCode) comprobarTarjeta(state.giftCode);
     state.firstTime=document.getElementById('iFirstTime').checked;
     state.hasBono=document.getElementById('iHasBono').checked;

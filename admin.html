@@ -307,7 +307,7 @@ var app = {
   tjNueva: false
 };
 
-function switchTab(t){ app.tab=t; render(); }
+function switchTab(t){ app.tab=t; if (t==='tarjetas') app.tjCargadas=false; render(); } // al abrir Tarjetas, leerlas de nuevo
 function pad(n){ return String(n).padStart(2,'0'); }
 // Escapar texto que viene de la hoja (lo escriben las clientas) antes de meterlo en el HTML
 function esc(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
@@ -532,7 +532,24 @@ function cancelCita(id) {
   });
 }
 
+// Si la cita trae una tarjeta regalo (servicio o press-on), al completarla se marca como canjeada.
+// Las de importe no: ahí hay que restar lo gastado a mano en la pestaña Tarjetas.
+function tjCanjearDeCita(cita){
+  var m = String(cita.Notas || cita.notas || '').match(/Tarjeta regalo\s+([A-Z]{2}-?\d{3,6})/i);
+  if (!m) return;
+  var cod = m[1].toUpperCase();
+  fetchJSON(apiURL()+'&sheet=Tarjetas').then(function(rows){
+    var t = (rows||[]).map(tjNorm).filter(function(x){ return x.Codigo===cod; })[0];
+    if (!t || t.Estado==='canjeada' || t.Tipo==='importe') return;
+    var cambios = {Estado:'canjeada', Canjeada:tjHoyISO()};
+    apiPatch('Tarjetas','Codigo',cod,cambios).then(function(){
+      app.tarjetas = (app.tarjetas||[]).map(function(x){ return x.Codigo===cod ? Object.assign({}, x, cambios) : x; });
+    }).catch(function(){});
+  });
+}
+
 function completarCita(cita, onDone) {
+  tjCanjearDeCita(cita);
   // Actualizar localmente de inmediato
   app.citas = app.citas.map(function(c){
     return String(c.ID)===String(cita.ID) ? Object.assign({},c,{Estado:'completada'}) : c;
@@ -1220,10 +1237,15 @@ function tjHoyISO(){ var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth
 function tjSumarMeses(iso, m){ var d=new Date(iso+'T12:00:00'); var dia=d.getDate(); d.setMonth(d.getMonth()+m); if (d.getDate()<dia) d.setDate(0); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
 function tjFechaCorta(iso){ if(!iso) return ''; var p=String(iso).substring(0,10).split('-'); return p.length===3 ? parseInt(p[2])+'/'+parseInt(p[1])+'/'+p[0] : iso; }
 function tjNum(v){ var n=parseFloat(String(v==null?'':v).replace(',','.')); return isNaN(n)?0:n; }
-function tjNorm(t){
+function tjNorm(t0){
+  // Acepta las cabeceras con o sin tilde, mayúsculas o espacios (Código, codigo, Teléfono...)
+  var t = {}, quitar = function(k){ return String(k).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'').toLowerCase(); };
+  var nombres = ['Codigo','Fecha','Caduca','Para','De','Telefono','Tipo','Regalo','Importe','Saldo','Estado','Canjeada','Mensaje'];
+  Object.keys(t0||{}).forEach(function(k){ var n = nombres.filter(function(x){ return x.toLowerCase()===quitar(k); })[0]; if (n && (t[n]===undefined || t[n]==='')) t[n]=t0[k]; });
+  t.Estado = String(t.Estado||'').trim().toLowerCase();
   return {
     Codigo: String(t.Codigo||t.codigo||'').toUpperCase(), Fecha: String(t.Fecha||'').substring(0,10), Caduca: String(t.Caduca||'').substring(0,10),
-    Para: t.Para||'', De: t.De||'', Telefono: String(t.Telefono||t['Teléfono']||''), Tipo: t.Tipo||'importe', Regalo: t.Regalo||'',
+    Para: t.Para||'', De: t.De||'', Telefono: String(t.Telefono||t['Teléfono']||''), Tipo: String(t.Tipo||'importe').trim().toLowerCase().replace('press-on','presson'), Regalo: String(t.Regalo||'').trim(),
     Importe: tjNum(t.Importe), Saldo: (t.Saldo===''||t.Saldo==null) ? '' : tjNum(t.Saldo), Estado: t.Estado||'activa',
     Canjeada: String(t.Canjeada||'').substring(0,10), Mensaje: t.Mensaje||''
   };
@@ -1231,7 +1253,7 @@ function tjNorm(t){
 function tjCargar(){
   if (app.tjCargando) return;
   app.tjCargando = true;
-  fetchJSON(apiURL()+'&sheet=Tarjetas').then(function(rows){
+  fetchJSON(apiURL()+'&sheet=Tarjetas&_t='+Date.now()).then(function(rows){
     app.tarjetas = (rows||[]).map(tjNorm).filter(function(t){ return t.Codigo; });
     app.tjCargadas = true; app.tjCargando = false; render();
   });
@@ -1244,7 +1266,8 @@ function tjEstado(t){
   if (t.Caduca && t.Caduca <= tjSumarMeses(hoy, 1)) return 'pronto';
   return 'activa';
 }
-function tjValor(t){ return t.Tipo==='importe' ? (t.Importe+' €') : (t.Regalo || TJ_TIPOS[t.Tipo]); }
+// Si la tarjeta es de un servicio o press-on, se pone lo que regala y nunca el precio.
+function tjValor(t){ return t.Regalo ? t.Regalo : (t.Tipo==='importe' ? (t.Importe+' €') : (TJ_TIPOS[t.Tipo] || t.Tipo)); }
 function tjNuevoCodigo(){
   var usados = (app.tarjetas||[]).map(function(t){ return t.Codigo; }), c;
   do { c = 'NG-'+(1000+Math.floor(Math.random()*9000)); } while (usados.indexOf(c)>=0);
@@ -1372,7 +1395,7 @@ function tjImagen(t){
     x.font='400 54px '+serif; x.fillText('Nail Glam Estefania', 227, 270);
     x.font='400 27px '+sans; x.fillText('@nails.estefaniam', 229, 318);
     // regalo + mensaje, centrados en su hueco (de y=338 a y=655)
-    var corto = t.Tipo==='importe', fs = corto ? 129 : (tjValor(t).length > 18 ? 77 : 101), lh = fs*1.08;
+    var corto = !t.Regalo && t.Tipo==='importe', fs = corto ? 129 : (tjValor(t).length > 18 ? 77 : 101), lh = fs*1.08;
     x.font='400 '+fs+'px '+serif; var lv = tjPartir(x, tjValor(t), 829).slice(0,2);
     var msg = t.Mensaje ? t.Mensaje+' ♡' : '';
     var ms = (t.Mensaje||'').length > 32 ? 52 : 66, mlh = ms*1.15;
@@ -1420,7 +1443,7 @@ document.addEventListener('click', function(e){
   if (acc==='guardar') {
     var v = function(id){ return (document.getElementById(id).value||'').trim(); };
     var codigo = v('tjCod').toUpperCase().replace(/\s+/g,''), err = document.getElementById('tjErr');
-    var tipo = v('tjTipo'), importe = tjNum(v('tjImporte')), fecha = v('tjFecha') || tjHoyISO();
+    var tipo = (v('tjTipo')==='importe' && v('tjRegalo')) ? 'servicio' : v('tjTipo'), importe = tjNum(v('tjImporte')), fecha = v('tjFecha') || tjHoyISO();
     if (!codigo) { err.textContent='Pon un código.'; return; }
     if (app.tarjetas.some(function(x){ return x.Codigo===codigo; })) { err.textContent='Ya hay una tarjeta con el código '+codigo+'.'; return; }
     if (!v('tjPara')) { err.textContent='Escribe para quién es.'; return; }
@@ -2304,7 +2327,7 @@ function bindEvents() {
         return;
       }
       var tabBtn = e.target.closest('.tab[data-tab]');
-      if (tabBtn) { app.tab = tabBtn.dataset.tab; render(); return; }
+      if (tabBtn) { switchTab(tabBtn.dataset.tab); return; }
       var statCard = e.target.closest('#statHoy, #statProximas, #statTotal');
       if (statCard) { app.tab='lista'; render(); return; }
       var logoutBtn = e.target.closest('#logoutBtn');

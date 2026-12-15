@@ -215,6 +215,42 @@ var state = {
 };
 
 // Fetch con reintento automático — Google Script a veces da error HTML en cold start
+// Comprueba el código de una tarjeta regalo y dice qué le han regalado.
+// El servidor solo devuelve esa tarjeta (sin nombres ni teléfonos).
+var giftCache = {};
+function comprobarTarjeta(codigo) {
+  if (!codigo) return Promise.resolve(null);
+  if (giftCache[codigo]) return Promise.resolve(giftCache[codigo]);
+  return fetchJSON(SHEETDB_URL+'?_action=tarjeta&codigo='+encodeURIComponent(codigo), 2, {allowObject:true}).then(function(d){
+    var r = (d && !Array.isArray(d) && d.estado) ? d : null; // null = no se ha podido comprobar
+    if (r) giftCache[codigo] = r;
+    return r;
+  });
+}
+function fechaTarjeta(iso){ var p=String(iso||'').substring(0,10).split('-'); return p.length===3 ? parseInt(p[2])+'/'+parseInt(p[1])+'/'+p[0] : ''; }
+function textoTarjeta(t) {
+  if (!t) return {ok:true, txt:'🎁 Estefanía revisará tu tarjeta regalo el día de la cita.'};
+  if (t.estado==='no_existe') return {ok:false, txt:'No encuentro ese código. Revísalo o pregúntale a quien te la regaló.'};
+  if (t.estado==='pendiente') return {ok:false, txt:'Esta tarjeta todavía no está pagada. Puedes reservar igual y Estefanía lo revisa.'};
+  if (t.estado==='canjeada') return {ok:false, txt:'Esta tarjeta ya se ha usado.'};
+  if (t.estado==='caducada') return {ok:false, txt:'Esta tarjeta caducó el '+fechaTarjeta(t.caduca)+'.'};
+  var que = t.tipo==='importe' ? 'un saldo de '+(t.saldo!==''&&t.saldo!=null ? t.saldo : t.importe)+' €' : (t.regalo || 'un servicio');
+  return {ok:true, txt:'🎁 ¡Te han regalado '+que+'! Válida hasta el '+fechaTarjeta(t.caduca)+'.'};
+}
+function pintarTarjetaInfo(codigo) {
+  var box = document.getElementById('giftInfo'); if (!box) return;
+  if (!codigo) { box.textContent=''; return; }
+  box.style.color='var(--warm-gray)'; box.textContent='Comprobando tu tarjeta...';
+  comprobarTarjeta(codigo).then(function(t){
+    var cur = ((document.getElementById('iGiftCode')||{value:''}).value||'').trim().toUpperCase().replace(/\s+/g,'');
+    if (cur !== codigo) return;
+    var r = textoTarjeta(t); box.textContent = r.txt; box.style.color = r.ok ? 'var(--espresso)' : '#B3261E';
+  });
+}
+document.addEventListener('change', function(e){
+  if (e.target && e.target.id==='iGiftCode') pintarTarjetaInfo((e.target.value||'').trim().toUpperCase().replace(/\s+/g,''));
+});
+
 function fetchJSON(url, intentos, opts) {
   intentos = intentos || 3;
   return fetch(url).then(function(r) {
@@ -705,7 +741,7 @@ function renderStep3() {
 
     +'<div class="form-row"><label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;font-size:0.85rem;color:var(--espresso)"><input type="checkbox" id="iHasBono" '+(state.hasBono?'checked':'')+' style="width:18px;height:18px;accent-color:var(--rose)"> 🎟️ Tengo un bono</label></div>'
     +(state.hasBono?'<div class="form-row"><label class="form-label">¿Qué tipo de bono?</label><select class="form-input" id="iBonoType"><option value="">Selecciona...</option><option value="Bono 3 Semipermanentes" '+(state.bonoType==="Bono 3 Semipermanentes"?'selected':'')+'>Bono 3 Semipermanentes (50€)</option><option value="Bono 3 Refuerzo con Gel" '+(state.bonoType==="Bono 3 Refuerzo con Gel"?'selected':'')+'>Bono 3 Refuerzo con Gel (55€)</option><option value="Bono 3 Pies" '+(state.bonoType==="Bono 3 Pies"?'selected':'')+'>Bono 3 Pies (48€)</option><option value="Bono 3 Acrigel" '+(state.bonoType==="Bono 3 Acrigel"?'selected':'')+'>Bono 3 Acrigel (78€)</option><option value="Bono 3 Refuerzo Gel + Semi Pies" '+(state.bonoType==="Bono 3 Refuerzo Gel + Semi Pies"?'selected':'')+'>Bono 3 Refuerzo Gel + Semi Pies (105€)</option><option value="Bono 3 Semi Manos + Semi Pies" '+(state.bonoType==="Bono 3 Semi Manos + Semi Pies"?'selected':'')+'>Bono 3 Semi Manos + Semi Pies (100€)</option></select></div>':'')
-    +'<div class="form-row"><label class="form-label">🎁 ¿Tienes una tarjeta regalo? (opcional)</label><input class="form-input" id="iGiftCode" type="text" placeholder="Escribe su código, ej: NG-1234" value="'+esc(state.giftCode)+'" maxlength="12" style="text-transform:uppercase"></div>'
+    +'<div class="form-row"><label class="form-label">🎁 ¿Tienes una tarjeta regalo? (opcional)</label><input class="form-input" id="iGiftCode" type="text" placeholder="Escribe su código, ej: NG-1234" value="'+esc(state.giftCode)+'" maxlength="12" style="text-transform:uppercase"><div id="giftInfo" style="font-size:0.82rem;margin-top:0.4rem;line-height:1.4"></div></div>'
     +'<div class="form-row"><label class="form-label">¿Algo que deba saber? (opcional)</label><textarea class="form-input" id="iNotes" placeholder="Alergias, preferencias de color...">'+esc(state.notes)+'</textarea></div>'
     +'<div class="info-banner"><strong>📋 Política de cancelación:</strong> Si necesitas cancelar o cambiar tu cita, avísame con al menos <strong>24 horas de antelación</strong> por WhatsApp. Las inasistencias repetidas sin aviso pueden afectar a futuras reservas. ¡Gracias por tu comprensión! 💕</div>'
     +'<div class="info-banner" style="margin-top:0.6rem"><strong>⏰ Puntualidad:</strong> Si llegas con más de 15 minutos de retraso, puede que tengamos que reprogramar tu cita para no afectar a otras clientas.</div>'
@@ -757,7 +793,7 @@ function renderStep4() {
   var rows=[['Servicios',svcNames],['Duración',totalDur+' min'],['Fecha',formatDate(d)],['Hora',state.time],['Nombre',esc(state.name)],['Teléfono',esc(state.phone)]];
   if (bnExtra) rows.push(['Uñas rotas', bnExtra]);
   if (state.hasBono) rows.push(['Bono','🎟️ '+state.bonoType]);
-  if (state.giftCode) rows.push(['Tarjeta regalo','🎁 '+esc(state.giftCode)]);
+  if (state.giftCode) rows.push(['Tarjeta regalo','🎁 '+esc(state.giftCode)+(giftCache[state.giftCode] && textoTarjeta(giftCache[state.giftCode]).ok ? '<br><small>'+esc(textoTarjeta(giftCache[state.giftCode]).txt.replace('🎁 ',''))+'</small>' : '')]);
   if (state.firstTime) rows.push(['Primera vez','✨ Sí']);
   if (state.notes) rows.push(['Notas',esc(state.notes)]);
   var payModalHtml = state.showPayModal ? renderPayModal() : '';
@@ -973,6 +1009,7 @@ function bind() {
     state.email=em;
     state.name=n; state.phone=p; state.notes=document.getElementById('iNotes').value.trim();
     state.giftCode=((document.getElementById('iGiftCode')||{value:''}).value||'').trim().toUpperCase().replace(/\s+/g,'');
+    if (state.giftCode) comprobarTarjeta(state.giftCode);
     state.firstTime=document.getElementById('iFirstTime').checked;
     state.hasBono=document.getElementById('iHasBono').checked;
     state.bonoType=state.hasBono?(document.getElementById('iBonoType')?document.getElementById('iBonoType').value:''):'';

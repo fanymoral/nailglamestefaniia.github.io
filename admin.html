@@ -1132,6 +1132,25 @@ function calcTotalCita(c) {
 }
 // ──────────────────────────────────────────────────────────────────────
 
+// Reparto de lo que ganas en el mes: Hacienda 30%, productos 12%, imprevistos 5%, para ti 53% (de ahí la cuota y la gestoría)
+var REPARTO = [['🏛️ Hacienda', 0.30], ['💅 Productos', 0.12], ['🛟 Imprevistos', 0.05]];
+var CUOTA_AUTONOMOS = 80;
+function cuotaMes() { try { var v = localStorage.getItem('ng_cuota'); return (v === null || v === '') ? CUOTA_AUTONOMOS : (parseFloat(v) || 0); } catch(e) { return CUOTA_AUTONOMOS; } }
+function gestoriaMes() { try { return parseFloat(localStorage.getItem('ng_gestoria')) || 0; } catch(e) { return 0; } }
+function renderReparto(total) {
+  var g = gestoriaMes(), e = function(n){ return Math.round(n)+'€'; };
+  var cu = cuotaMes(), paraTi = total*0.53 - cu - g;
+  var fila = function(l, v, extra){ return '<div style="display:flex;justify-content:space-between;padding:0.45rem 0;border-bottom:1px solid var(--light-gray);font-size:0.9rem;'+(extra||'')+'"><span>'+l+'</span><span class="dinero'+(app.verDinero?' visible':'')+'">'+v+'</span></div>'; };
+  return '<div style="background:#FFF8FB;border:1.5px solid var(--blush);border-radius:14px;padding:1rem 1.1rem;margin-bottom:1.5rem;">'
+    +'<div class="block-title" style="font-size:1.1rem;margin-bottom:0.2rem">💰 Cómo repartir lo de este mes</div>'
+    +'<div style="font-size:0.78rem;color:var(--warm-gray);margin-bottom:0.6rem">Sobre los ingresos estimados del mes. Aparta cada parte nada más cobrar.</div>'
+    + REPARTO.map(function(r){ return fila(r[0]+' ('+Math.round(r[1]*100)+'%)', e(total*r[1])); }).join('')
+    + '<div style="display:flex;justify-content:space-between;align-items:center;padding:0.45rem 0;border-bottom:1px solid var(--light-gray);font-size:0.9rem;"><span>🧾 Cuota de autónomos</span><span style="display:inline-flex;align-items:center;gap:0.3rem;">−<input id="cuotaInput" type="number" min="0" step="1" value="'+cu+'" style="width:70px;border:1.5px solid var(--blush);border-radius:6px;padding:0.2rem 0.35rem;font-family:DM Sans,sans-serif;text-align:right;">€</span></div>'
+    + '<div style="display:flex;justify-content:space-between;align-items:center;padding:0.45rem 0;border-bottom:1px solid var(--light-gray);font-size:0.9rem;"><span>📁 Gestoría</span><span style="display:inline-flex;align-items:center;gap:0.3rem;">−<input id="gestoriaInput" type="number" min="0" step="1" value="'+(g||'')+'" placeholder="€/mes" style="width:70px;border:1.5px solid var(--blush);border-radius:6px;padding:0.2rem 0.35rem;font-family:DM Sans,sans-serif;text-align:right;">€</span></div>'
+    + fila('<strong>👛 Para ti (53% − cuota − gestoría)</strong>', '<strong style="color:'+(paraTi<0?'#B3261E':'var(--rose)')+';font-size:1.1rem">'+e(paraTi)+'</strong>', 'border-bottom:none;padding-top:0.6rem;')
+    +(g ? '' : '<div style="font-size:0.75rem;color:#B45309;margin-top:0.3rem">Escribe lo que te cobra la gestoría al mes para que te lo reste.</div>')
+    +'</div>';
+}
 function renderStats() {
   var citasActivas = app.citas.filter(function(c){ return c.Estado !== 'cancelada'; });
 
@@ -1194,6 +1213,7 @@ function renderStats() {
       +'<div style="font-size:0.85rem;color:var(--warm-gray);margin-top:0.3rem" class="dinero'+(app.verDinero?' visible':'')+'">📱 Bizum: '+porPago.Bizum.toFixed(0)+'€ · 💵 Efectivo: '+porPago.Efectivo.toFixed(0)+'€'+(porPago['']?' · Sin marcar: '+porPago[''].toFixed(0)+'€':'')+'</div>'
       +'</div>'
     +'</div>'
+    +renderReparto(totalIngresos)
     +'<div class="block-title" style="font-size:1.1rem;margin-bottom:1rem">Servicios más solicitados</div>'
     +svcBarsHtml
     +'</div>';
@@ -2528,6 +2548,10 @@ function bindEvents() {
   });
 
   // Stats
+  var cInp = document.getElementById('cuotaInput');
+  if (cInp) cInp.addEventListener('change', function(){ try { localStorage.setItem('ng_cuota', String(parseFloat(cInp.value)||0)); } catch(e) {} render(); });
+  var gInp = document.getElementById('gestoriaInput');
+  if (gInp) gInp.addEventListener('change', function(){ try { localStorage.setItem('ng_gestoria', String(parseFloat(gInp.value)||0)); } catch(e) {} render(); });
   var statsSelect = document.getElementById('statsMonthSelect');
   if (statsSelect) statsSelect.addEventListener('change', function(){
     app.statsMonth = this.value; render();

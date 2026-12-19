@@ -1151,6 +1151,100 @@ function renderReparto(total) {
     +(g ? '' : '<div style="font-size:0.75rem;color:#B45309;margin-top:0.3rem">Escribe lo que te cobra la gestoría al mes para que te lo reste.</div>')
     +'</div>';
 }
+// ── Gastos y facturas: hoja «Gastos» (ID, Fecha, Concepto, Categoria, Importe, Factura). La foto va a Drive, carpeta «Facturas Nail Glam» ──
+var GASTO_CATS = ['Productos','Material','Gestoría','Otros'];
+function cargarGastos() {
+  if (app.gastosCargando) return;
+  app.gastosCargando = true;
+  fetchWithTimeout(apiURL()+'&sheet=Gastos&_t='+Date.now(), {}, 15000).then(function(r){ return r.json(); }).then(function(d){
+    app.gastos = Array.isArray(d) ? d : []; app.gastosError = !Array.isArray(d);
+  }).catch(function(){ app.gastos = app.gastos || []; app.gastosError = true; })
+    .then(function(){ app.gastosCargando = false; app.gastosCargados = true; if (app.tab === 'stats') render(); });
+}
+function eur2(n) { return (Math.round(n*100)/100).toFixed(2).replace('.',',').replace(',00','')+'€'; }
+function eurosGasto(g) { return parseFloat(String(g.Importe||'').replace(',','.').replace(/[^\d.]/g,'')) || 0; }
+function renderGastos(mes, total) {
+  if (!app.gastosCargados) { cargarGastos(); }
+  var lista = (app.gastos||[]).filter(function(g){ return String(g.Fecha||'').substring(0,7) === mes; })
+    .sort(function(a,b){ return String(b.Fecha).localeCompare(String(a.Fecha)); });
+  var vis = 'dinero'+(app.verDinero?' visible':'');
+  var totalMes = lista.reduce(function(t,g){ return t + eurosGasto(g); }, 0);
+  var prod = lista.filter(function(g){ return g.Categoria === 'Productos' || g.Categoria === 'Material'; }).reduce(function(t,g){ return t + eurosGasto(g); }, 0);
+  var apartado = total * 0.12;
+  var hoy = new Date(), hoyISO = hoy.getFullYear()+'-'+pad(hoy.getMonth()+1)+'-'+pad(hoy.getDate());
+  var fechaDef = (hoyISO.substring(0,7) === mes) ? hoyISO : mes+'-01';
+  var inp = 'border:1.5px solid var(--blush);border-radius:8px;padding:0.45rem 0.55rem;font-family:DM Sans,sans-serif;font-size:0.9rem;box-sizing:border-box;';
+  return '<div style="background:#fff;border:1.5px solid var(--blush);border-radius:14px;padding:1rem 1.1rem;margin-bottom:1.5rem;">'
+    +'<div class="block-title" style="font-size:1.1rem;margin-bottom:0.2rem">🧾 Gastos y facturas</div>'
+    +'<div style="font-size:0.78rem;color:var(--warm-gray);margin-bottom:0.7rem">Apunta lo que compras y sube la foto de la factura. Se guarda en tu Google Drive, en la carpeta «Facturas Nail Glam».</div>'
+    +(app.gastosError ? '<div style="background:#FFF3E0;color:#B45309;border-radius:8px;padding:0.5rem 0.7rem;font-size:0.8rem;margin-bottom:0.7rem">No he podido leer tus gastos. Si todavía no has actualizado el script de Google para las facturas, hazlo primero (te lo he explicado en el chat).</div>' : '')
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-bottom:0.5rem">'
+    +'<input id="gFecha" type="date" value="'+fechaDef+'" style="'+inp+'width:100%">'
+    +'<input id="gImporte" type="number" min="0" step="0.01" placeholder="Importe €" style="'+inp+'width:100%">'
+    +'<input id="gConcepto" type="text" placeholder="Qué has comprado (ej: esmaltes)" style="'+inp+'grid-column:1/3;width:100%">'
+    +'<select id="gCategoria" style="'+inp+'width:100%">'+GASTO_CATS.map(function(c){ return '<option>'+c+'</option>'; }).join('')+'</select>'
+    +'<label style="'+inp+'width:100%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--rose);background:#FFF8FB;"><input id="gArchivo" type="file" accept="image/*,application/pdf" style="display:none"><span id="gArchivoTxt">📷 Factura</span></label>'
+    +'</div>'
+    +'<button class="block-btn block-btn-confirm" id="gGuardar" style="width:100%;padding:0.6rem">+ Guardar gasto</button>'
+    +(lista.length ? '<button id="gDescargar" data-mes="'+mes+'" style="width:100%;margin-top:0.5rem;padding:0.55rem;background:none;border:1.5px solid var(--rose);color:var(--rose);border-radius:10px;cursor:pointer;font-family:DM Sans,sans-serif;font-size:0.85rem">⬇️ Descargar gastos del mes (Excel)</button>' : '')
+    +'<div style="display:flex;justify-content:space-between;margin-top:1rem;padding-top:0.7rem;border-top:1px solid var(--light-gray);font-size:0.9rem"><span>Gastado este mes</span><strong class="'+vis+'">'+eur2(totalMes)+'</strong></div>'
+    +'<div style="font-size:0.8rem;color:'+(prod>apartado && apartado>0?'#B3261E':'var(--warm-gray)')+';margin:0.2rem 0 0.6rem"><span class="'+vis+'">Productos y material: '+Math.round(prod)+'€ de los '+Math.round(apartado)+'€ apartados (12%)</span></div>'
+    +(app.gastosCargando && !app.gastosCargados ? '<div style="font-size:0.8rem;color:var(--warm-gray)">Cargando gastos…</div>'
+      : lista.length ? lista.map(function(g){
+          return '<div style="display:flex;align-items:center;gap:0.5rem;padding:0.45rem 0;border-bottom:1px solid var(--light-gray);font-size:0.85rem">'
+            +'<div style="flex:1;min-width:0"><div style="font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(g.Concepto||g.Categoria||'Gasto')+'</div>'
+            +'<div style="font-size:0.72rem;color:var(--warm-gray)">'+esc(fmtDate(String(g.Fecha).substring(0,10)))+' · '+esc(g.Categoria||'')+'</div></div>'
+            +(g.Factura ? '<a href="'+esc(g.Factura)+'" target="_blank" style="font-size:0.75rem;color:var(--rose);white-space:nowrap">📄 Ver</a>' : '<span style="font-size:0.72rem;color:var(--warm-gray)">sin factura</span>')
+            +'<strong class="'+vis+'" style="white-space:nowrap">'+eur2(eurosGasto(g))+'</strong>'
+            +'<button data-gastodel="'+esc(g.ID)+'" style="background:none;border:none;color:var(--warm-gray);cursor:pointer;font-size:0.9rem">✕</button></div>';
+        }).join('')
+      : '<div style="font-size:0.8rem;color:var(--warm-gray);font-style:italic">Sin gastos apuntados este mes</div>')
+    +'</div>';
+}
+// Foto de la factura: la achica (máx. 1600 px) para que suba rápido; los PDF van tal cual
+function leerFactura(file) {
+  return new Promise(function(res, rej){
+    if (!file) return res(null);
+    var fr = new FileReader();
+    fr.onerror = rej;
+    if (!/^image\//.test(file.type)) {
+      fr.onload = function(){ res({datos: String(fr.result).split(',')[1], tipo: file.type || 'application/pdf', nombre: file.name}); };
+      return fr.readAsDataURL(file);
+    }
+    fr.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width*k); c.height = Math.round(img.height*k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        res({datos: c.toDataURL('image/jpeg', 0.8).split(',')[1], tipo: 'image/jpeg', nombre: (file.name||'factura').replace(/\.[^.]+$/,'')+'.jpg'});
+      };
+      img.onerror = function(){ res({datos: String(fr.result).split(',')[1], tipo: file.type, nombre: file.name}); };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+// Descarga los gastos del mes en un archivo que se abre con Excel o Numbers (con el enlace a cada factura)
+function descargarGastos(mes) {
+  var lista = (app.gastos||[]).filter(function(g){ return String(g.Fecha||'').substring(0,7) === mes; })
+    .sort(function(a,b){ return String(a.Fecha).localeCompare(String(b.Fecha)); });
+  var q = function(v){ return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'; };
+  var filas = [['Fecha','Concepto','Categoría','Importe (€)','Factura']].concat(lista.map(function(g){
+    return [String(g.Fecha).substring(0,10), g.Concepto||'', g.Categoria||'', eurosGasto(g).toFixed(2).replace('.',','), g.Factura||''];
+  }));
+  filas.push(['', 'TOTAL', '', lista.reduce(function(t,g){ return t+eurosGasto(g); },0).toFixed(2).replace('.',','), '']);
+  var csv = '\ufeff' + filas.map(function(f){ return f.map(q).join(';'); }).join('\r\n');
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'}));
+  a.download = 'Gastos Nail Glam '+mes+'.csv';
+  document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function guardarGasto(g, archivo) {
+  var body = JSON.stringify({_key: ADMIN_KEY, _action: 'gasto', gasto: g, archivo: archivo});
+  return fetch(API_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: body})
+    .then(function(r){ return r.json(); }).then(function(j){ if (!j || !j.ok) throw new Error((j && j.error) || 'no'); return j; });
+}
 function renderStats() {
   var citasActivas = app.citas.filter(function(c){ return c.Estado !== 'cancelada'; });
 
@@ -1214,6 +1308,7 @@ function renderStats() {
       +'</div>'
     +'</div>'
     +renderReparto(totalIngresos)
+    +renderGastos(selMonth, totalIngresos)
     +'<div class="block-title" style="font-size:1.1rem;margin-bottom:1rem">Servicios más solicitados</div>'
     +svcBarsHtml
     +'</div>';
@@ -2548,6 +2643,33 @@ function bindEvents() {
   });
 
   // Stats
+  var gArc = document.getElementById('gArchivo');
+  if (gArc) gArc.addEventListener('change', function(){ var t = document.getElementById('gArchivoTxt'); if (t) t.textContent = gArc.files[0] ? '✅ '+gArc.files[0].name.slice(0,14) : '📷 Factura'; });
+  var gDes = document.getElementById('gDescargar');
+  if (gDes) gDes.addEventListener('click', function(){ descargarGastos(gDes.dataset.mes); });
+  var gBtn = document.getElementById('gGuardar');
+  if (gBtn) gBtn.addEventListener('click', function(){
+    var g = {ID: String(Date.now()), Fecha: document.getElementById('gFecha').value, Concepto: document.getElementById('gConcepto').value.trim(),
+             Categoria: document.getElementById('gCategoria').value, Importe: parseFloat(String(document.getElementById('gImporte').value).replace(',','.')) || 0};
+    if (!g.Fecha) { alert('Pon la fecha del gasto.'); return; }
+    if (!(g.Importe > 0)) { alert('Pon cuánto te ha costado.'); return; }
+    var file = gArc && gArc.files[0];
+    gBtn.disabled = true; gBtn.textContent = file ? 'Subiendo factura…' : 'Guardando…';
+    leerFactura(file).then(function(a){ return guardarGasto(g, a); }).then(function(j){
+      g.Factura = j.Factura || ''; app.gastos = (app.gastos||[]).concat([g]); app.gastosError = false; render();
+    }).catch(function(){
+      alert('No se ha podido guardar el gasto. Si no has actualizado el script de Google para las facturas, hazlo primero.');
+      gBtn.disabled = false; gBtn.textContent = '+ Guardar gasto';
+    });
+  });
+  document.querySelectorAll('[data-gastodel]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var id = b.dataset.gastodel;
+      if (!confirm('¿Borrar este gasto? (La foto de la factura se queda en tu Drive)')) return;
+      app.gastos = (app.gastos||[]).filter(function(x){ return String(x.ID) !== String(id); }); render();
+      apiDelete('Gastos','ID',id).catch(function(){ app.gastosCargados = false; render(); });
+    });
+  });
   var cInp = document.getElementById('cuotaInput');
   if (cInp) cInp.addEventListener('change', function(){ try { localStorage.setItem('ng_cuota', String(parseFloat(cInp.value)||0)); } catch(e) {} render(); });
   var gInp = document.getElementById('gestoriaInput');

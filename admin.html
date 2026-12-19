@@ -1183,7 +1183,7 @@ function renderGastos(mes, total) {
     +'<input id="gImporte" type="number" min="0" step="0.01" placeholder="Importe €" style="'+inp+'width:100%">'
     +'<input id="gConcepto" type="text" placeholder="Qué has comprado (ej: esmaltes)" style="'+inp+'grid-column:1/3;width:100%">'
     +'<select id="gCategoria" style="'+inp+'width:100%">'+GASTO_CATS.map(function(c){ return '<option>'+c+'</option>'; }).join('')+'</select>'
-    +'<label style="'+inp+'width:100%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--rose);background:#FFF8FB;"><input id="gArchivo" type="file" accept="image/*,application/pdf" style="display:none"><span id="gArchivoTxt">📷 Factura</span></label>'
+    +'<label style="'+inp+'width:100%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--rose);background:#FFF8FB;"><input id="gArchivo" type="file" accept="image/*,application/pdf" multiple style="display:none"><span id="gArchivoTxt">📷 Factura</span></label>'
     +'</div>'
     +'<button class="block-btn block-btn-confirm" id="gGuardar" style="width:100%;padding:0.6rem">+ Guardar gasto</button>'
     +(lista.length ? '<button id="gDescargar" data-mes="'+mes+'" style="width:100%;margin-top:0.5rem;padding:0.55rem;background:none;border:1.5px solid var(--rose);color:var(--rose);border-radius:10px;cursor:pointer;font-family:DM Sans,sans-serif;font-size:0.85rem">⬇️ Descargar gastos del mes (Excel)</button>' : '')
@@ -1200,6 +1200,34 @@ function renderGastos(mes, total) {
         }).join('')
       : '<div style="font-size:0.8rem;color:var(--warm-gray);font-style:italic">Sin gastos apuntados este mes</div>')
     +'</div>';
+}
+// Varias fotos de una factura → un solo PDF (una página por foto)
+function cargarJsPDF() {
+  if (window.jspdf) return Promise.resolve();
+  return new Promise(function(res, rej){
+    var sc = document.createElement('script');
+    sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+    sc.onload = function(){ res(); }; sc.onerror = rej; document.head.appendChild(sc);
+  });
+}
+function leerFacturas(files) {
+  files = Array.prototype.slice.call(files || []);
+  if (!files.length) return Promise.resolve(null);
+  if (files.length === 1) return leerFactura(files[0]);
+  if (files.some(function(f){ return !/^image\//.test(f.type); })) return Promise.reject(new Error('mezcla'));
+  return Promise.all([cargarJsPDF()].concat(files.map(leerFactura))).then(function(r){
+    var fotos = r.slice(1), pdf = null;
+    return Promise.all(fotos.map(function(f){ return new Promise(function(res){ var im = new Image(); im.onload = function(){ res({f: f, w: im.width, h: im.height}); }; im.src = 'data:image/jpeg;base64,'+f.datos; }); }))
+      .then(function(pags){
+        pags.forEach(function(pg){
+          var o = pg.w > pg.h ? 'l' : 'p';
+          if (!pdf) pdf = new window.jspdf.jsPDF({orientation: o, unit: 'px', format: [pg.w, pg.h], compress: true});
+          else pdf.addPage([pg.w, pg.h], o);
+          pdf.addImage('data:image/jpeg;base64,'+pg.f.datos, 'JPEG', 0, 0, pg.w, pg.h);
+        });
+        return {datos: pdf.output('datauristring').split(',')[1], tipo: 'application/pdf', nombre: 'factura.pdf'};
+      });
+  });
 }
 // Foto de la factura: la achica (máx. 1600 px) para que suba rápido; los PDF van tal cual
 function leerFactura(file) {
@@ -2644,7 +2672,7 @@ function bindEvents() {
 
   // Stats
   var gArc = document.getElementById('gArchivo');
-  if (gArc) gArc.addEventListener('change', function(){ var t = document.getElementById('gArchivoTxt'); if (t) t.textContent = gArc.files[0] ? '✅ '+gArc.files[0].name.slice(0,14) : '📷 Factura'; });
+  if (gArc) gArc.addEventListener('change', function(){ var t = document.getElementById('gArchivoTxt'); if (t) t.textContent = gArc.files.length > 1 ? '✅ '+gArc.files.length+' páginas' : (gArc.files[0] ? '✅ '+gArc.files[0].name.slice(0,14) : '📷 Factura'); });
   var gDes = document.getElementById('gDescargar');
   if (gDes) gDes.addEventListener('click', function(){ descargarGastos(gDes.dataset.mes); });
   var gBtn = document.getElementById('gGuardar');
@@ -2653,11 +2681,12 @@ function bindEvents() {
              Categoria: document.getElementById('gCategoria').value, Importe: parseFloat(String(document.getElementById('gImporte').value).replace(',','.')) || 0};
     if (!g.Fecha) { alert('Pon la fecha del gasto.'); return; }
     if (!(g.Importe > 0)) { alert('Pon cuánto te ha costado.'); return; }
-    var file = gArc && gArc.files[0];
-    gBtn.disabled = true; gBtn.textContent = file ? 'Subiendo factura…' : 'Guardando…';
-    leerFactura(file).then(function(a){ return guardarGasto(g, a); }).then(function(j){
+    var files = gArc ? gArc.files : [];
+    gBtn.disabled = true; gBtn.textContent = files.length ? 'Subiendo factura…' : 'Guardando…';
+    leerFacturas(files).then(function(a){ return guardarGasto(g, a); }).then(function(j){
       g.Factura = j.Factura || ''; app.gastos = (app.gastos||[]).concat([g]); app.gastosError = false; render();
-    }).catch(function(){
+    }).catch(function(err){
+      if (err && err.message === 'mezcla') { alert('Para varias páginas elige solo fotos. Si tu factura es un PDF, súbelo él solo.'); gBtn.disabled = false; gBtn.textContent = '+ Guardar gasto'; return; }
       alert('No se ha podido guardar el gasto. Si no has actualizado el script de Google para las facturas, hazlo primero.');
       gBtn.disabled = false; gBtn.textContent = '+ Guardar gasto';
     });

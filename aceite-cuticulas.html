@@ -31,6 +31,11 @@
   .chips li { background:var(--blanco); border:1.5px solid var(--champ); border-radius:99px; padding:.3rem .8rem; font-size:.85rem; font-weight:600; }
   p { margin:.5rem 0; }
   .nota { font-size:.82rem; color:var(--rosa); }
+  .sec { font-family:'Playfair Display',serif; font-weight:600; font-size:1.2rem; margin:1.2rem 0 .4rem; }
+  .props { margin:0; padding:0; list-style:none; display:grid; gap:.45rem; }
+  .props li { padding-left:1.4rem; position:relative; }
+  .props li::before { content:"♥"; position:absolute; left:0; color:var(--rosa); font-size:.8rem; top:.15rem; }
+  .props b { font-weight:600; }
   .pedido { display:grid; gap:.7rem; margin-top:1.2rem; padding-top:1.2rem; border-top:1px solid var(--emp); }
   label { display:grid; gap:.3rem; font-size:.75rem; letter-spacing:.12em; text-transform:uppercase; font-weight:600; color:var(--rosa); }
   input { font:inherit; font-size:15px; color:var(--burdeos); background:var(--blanco); border:1.5px solid var(--emp); border-radius:10px; padding:.65rem .85rem; text-transform:none; letter-spacing:0; }
@@ -59,6 +64,16 @@
     <span class="cita" id="precioCita"></span>
     <ul class="chips"><li>Nutre en profundidad</li><li>Uñas más fuertes</li><li>Cutículas suaves</li></ul>
     <p>Hecho a mano por mí en el estudio, con aceites naturales y vitamina E. Viene en un bolígrafo con pincel: giras la base, lo aplicas en cada cutícula y masajeas. Perfecto para llevar en el bolso y cuidar tus uñas entre cita y cita.</p>
+    <h3 class="sec">Qué hace por tus uñas</h3>
+    <ul class="props">
+      <li><b>Hidrata en profundidad.</b> Penetra rápido en la cutícula y no deja sensación grasa.</li>
+      <li><b>Cutículas suaves.</b> Se acabaron los pellejitos y la piel seca alrededor de la uña.</li>
+      <li><b>Uñas más fuertes.</b> Una uña hidratada es más flexible: se parte y se abre en capas mucho menos.</li>
+      <li><b>Crecen más bonitas.</b> La uña nueva nace en la cutícula; si esa zona está cuidada, se nota en cómo crece.</li>
+      <li><b>Tu manicura dura más.</b> El esmalte luce más tiempo y llegas a tu próxima cita con las manos perfectas.</li>
+      <li><b>Aroma suave y relajante.</b> Ideal para ponértelo por la noche.</li>
+    </ul>
+    <p class="nota">Con uso diario, los resultados se notan a las 3-4 semanas.</p>
     <p class="nota">Uso externo. No usar en embarazo, epilepsia ni hipertensión.</p>
     <div class="pedido">
       <label>Tu nombre<input id="nombre" type="text" autocomplete="name" placeholder="Ej.: María"></label>

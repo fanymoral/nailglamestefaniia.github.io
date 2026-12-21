@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Nail Glam Estefania — Aceite de cutículas</title>
+<meta name="description" content="Aceite de cutículas Nail Glam, hecho a mano. Pídelo en tu cita o por WhatsApp.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💅</text></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Playfair+Display:wght@500;600&family=Great+Vibes&family=Montserrat:wght@400;500;600&family=DM+Sans:wght@400;500;600&display=swap">
+<style>
+  :root { --rosa:#B76E82; --burdeos:#8E3B4F; --emp:#F0CDD4; --champ:#ECD6B2; --crema:#F7EFE8; --blanco:#fff;
+    --display:'Cormorant Garamond', Georgia, serif; --texto:'DM Sans', system-ui, sans-serif; color-scheme: light; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--crema); color:var(--burdeos); font-family:var(--texto); font-size:15px; line-height:1.5; }
+  header.top { background:var(--burdeos); color:var(--crema); text-align:center; padding:calc(env(safe-area-inset-top,0px) + 2.2rem) 16px 2rem; }
+  .marca { font-family:var(--display); font-weight:400; font-size:clamp(2rem,6vw,2.8rem); letter-spacing:.08em; margin:0; }
+  .marca em { color:var(--emp); }
+  .sub { font-size:.72rem; letter-spacing:.24em; text-transform:uppercase; color:var(--champ); margin-top:.3rem; }
+  .volver { display:inline-block; margin-top:1rem; color:var(--crema); opacity:.85; font-size:.85rem; text-decoration:none; }
+  main { max-width:980px; margin:0 auto; padding:2rem max(16px,env(safe-area-inset-left,0px)) 3.5rem; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:2.5rem; align-items:center; }
+  @media (max-width:760px){ main { grid-template-columns:minmax(0,1fr); gap:1.2rem; } }
+  .foto { border-radius:20px; overflow:hidden; max-width:420px; width:100%; margin:0 auto; position:relative; box-shadow:0 18px 40px -18px rgba(142,59,79,.45); }
+  .foto img { display:block; width:100%; height:auto; }
+  .badge { position:absolute; top:4%; left:5%; background:var(--burdeos); color:var(--crema); border-radius:99px; padding:.35rem .9rem; font:600 .72rem 'Montserrat',sans-serif; letter-spacing:.2em; }
+  h2 { font-family:'Playfair Display',serif; font-weight:600; font-size:clamp(1.8rem,5vw,2.4rem); margin:0; line-height:1.1; }
+  .script { font-family:'Great Vibes',cursive; font-size:2.4rem; line-height:1; color:var(--burdeos); }
+  .precio { font-family:'Playfair Display',serif; font-size:2rem; margin:.6rem 0 0; }
+  .precio small { font-family:var(--texto); font-size:.9rem; color:var(--rosa); margin-left:.4rem; }
+  .cita { display:inline-block; background:var(--champ); color:var(--burdeos); font-size:.8rem; font-weight:600; padding:.15rem .6rem; border-radius:99px; margin-top:.3rem; }
+  .chips { display:flex; flex-wrap:wrap; gap:.4rem; margin:1rem 0; padding:0; list-style:none; }
+  .chips li { background:var(--blanco); border:1.5px solid var(--champ); border-radius:99px; padding:.3rem .8rem; font-size:.85rem; font-weight:600; }
+  p { margin:.5rem 0; }
+  .nota { font-size:.82rem; color:var(--rosa); }
+  .sec { font-family:'Playfair Display',serif; font-weight:600; font-size:1.2rem; margin:1.2rem 0 .4rem; }
+  .props { margin:0; padding:0; list-style:none; display:grid; gap:.45rem; }
+  .props li { padding-left:1.4rem; position:relative; }
+  .props li::before { content:"♥"; position:absolute; left:0; color:var(--rosa); font-size:.8rem; top:.15rem; }
+  .props b { font-weight:600; }
+  .pedido { display:grid; gap:.7rem; margin-top:1.2rem; padding-top:1.2rem; border-top:1px solid var(--emp); }
+  label { display:grid; gap:.3rem; font-size:.75rem; letter-spacing:.12em; text-transform:uppercase; font-weight:600; color:var(--rosa); }
+  input { font:inherit; font-size:15px; color:var(--burdeos); background:var(--blanco); border:1.5px solid var(--emp); border-radius:10px; padding:.65rem .85rem; text-transform:none; letter-spacing:0; }
+  .cant { display:flex; align-items:center; gap:.6rem; }
+  .cant button { width:40px; height:40px; border-radius:50%; border:1.5px solid var(--rosa); background:var(--blanco); color:var(--burdeos); font-size:1.2rem; cursor:pointer; }
+  .cant output { min-width:2ch; text-align:center; font-size:1.2rem; font-weight:600; color:var(--burdeos); }
+  .total { font-size:.95rem; }
+  .btn { display:block; text-align:center; padding:1rem; border-radius:12px; background:var(--burdeos); color:var(--crema); text-decoration:none; font-weight:600; letter-spacing:.05em; }
+  .btn:hover { background:var(--rosa); }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 class="marca">Nail Glam <em>Estefania</em></h1>
+  <div class="sub">Aceite de cutículas</div>
+  <a class="volver" href="reservas.html">← Reservar una cita</a>
+</header>
+<main>
+  <div class="foto"><span class="badge">NUEVO</span>
+  <img src="aceite-cuticulas.jpg" alt="Aceite de cutículas Nail Glam, bolígrafo de 5 ml" width="900" height="1199">
+  </div>
+  <section>
+    <div class="script">Nail Glam</div>
+    <h2>Aceite de cutículas</h2>
+    <p class="precio"><span id="precio"></span><small>bolígrafo de 5 ml</small></p>
+    <span class="cita" id="precioCita"></span>
+    <ul class="chips"><li>Nutre en profundidad</li><li>Uñas más fuertes</li><li>Cutículas suaves</li></ul>
+    <p>Hecho a mano por mí en el estudio, con aceites naturales y vitamina E. Viene en un bolígrafo con pincel: giras la base, lo aplicas en cada cutícula y masajeas. Perfecto para llevar en el bolso y cuidar tus uñas entre cita y cita.</p>
+    <h3 class="sec">Qué hace por tus uñas</h3>
+    <ul class="props">
+      <li><b>Hidrata en profundidad.</b> Penetra rápido en la cutícula y no deja sensación grasa.</li>
+      <li><b>Cutículas suaves.</b> Se acabaron los pellejitos y la piel seca alrededor de la uña.</li>
+      <li><b>Uñas más fuertes.</b> Una uña hidratada es más flexible: se parte y se abre en capas mucho menos.</li>
+      <li><b>Crecen más bonitas.</b> La uña nueva nace en la cutícula; si esa zona está cuidada, se nota en cómo crece.</li>
+      <li><b>Tu manicura dura más.</b> El esmalte luce más tiempo y llegas a tu próxima cita con las manos perfectas.</li>
+      <li><b>Aroma suave y relajante.</b> Ideal para ponértelo por la noche.</li>
+    </ul>
+    <p class="nota">Con uso diario, los resultados se notan a las 3-4 semanas.</p>
+    <p class="nota">Uso externo. No usar en embarazo, epilepsia ni hipertensión.</p>
+    <div class="pedido">
+      <label>Tu nombre<input id="nombre" type="text" autocomplete="name" placeholder="Ej.: María"></label>
+      <div><label style="margin-bottom:.3rem">Cantidad</label>
+        <div class="cant"><button type="button" id="menos" aria-label="Menos">−</button><output id="cant">1</output><button type="button" id="mas" aria-label="Más">+</button>
+        <span class="total" id="total"></span></div></div>
+      <a class="btn" id="btnWa" target="_blank" rel="noopener">💬 Pedir por WhatsApp</a>
+      <p class="nota">Lo recoges en el estudio o te lo doy en tu próxima cita. Pago en efectivo al recogerlo.</p>
+    </div>
+  </section>
+</main>
+<script>
+  // Cambia aquí los precios si hace falta
+  var PRECIO = 5, PRECIO_CITA = 4, WHATSAPP = "34672574200";
+  var n = 1;
+  function eur(x){ return x.toLocaleString('es-ES') + ' €'; }
+  function pinta(){
+    document.getElementById('precio').textContent = eur(PRECIO);
+    document.getElementById('precioCita').textContent = eur(PRECIO_CITA) + ' si lo coges con tu cita';
+    document.getElementById('cant').textContent = n;
+    document.getElementById('total').textContent = 'Total: ' + eur(n*PRECIO) + ' (' + eur(n*PRECIO_CITA) + ' con cita)';
+    var nombre = document.getElementById('nombre').value.trim();
+    var msg = 'Hola Estefania! 💅 Quiero ' + n + ' aceite' + (n>1?'s':'') + ' de cutículas Nail Glam.' + (nombre ? ' Soy ' + nombre + '.' : '');
+    document.getElementById('btnWa').href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg);
+  }
+  document.getElementById('menos').onclick = function(){ if(n>1){ n--; pinta(); } };
+  document.getElementById('mas').onclick = function(){ if(n<10){ n++; pinta(); } };
+  document.getElementById('nombre').oninput = pinta;
+  pinta();
+</script>
+</body>
+</html>

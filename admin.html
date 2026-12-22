@@ -1152,7 +1152,7 @@ function renderReparto(total) {
     +'</div>';
 }
 // ── Gastos y facturas: hoja «Gastos» (ID, Fecha, Concepto, Categoria, Importe, Factura). La foto va a Drive, carpeta «Facturas Nail Glam» ──
-var GASTO_CATS = ['Productos','Material','Gestoría','Otros'];
+var GASTO_CATS = ['Productos','Material','Cursos','Gestoría','Otros'];
 function cargarGastos() {
   if (app.gastosCargando) return;
   app.gastosCargando = true;
@@ -1271,7 +1271,7 @@ function descargarGastos(mes) {
 function guardarGasto(g, archivo) {
   var body = JSON.stringify({_key: ADMIN_KEY, _action: 'gasto', gasto: g, archivo: archivo});
   return fetch(API_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: body})
-    .then(function(r){ return r.json(); }).then(function(j){ if (!j || !j.ok) throw new Error((j && j.error) || 'no'); return j; });
+    .then(function(r){ return r.text(); }).then(function(t){ var j = null; try { j = JSON.parse(t); } catch(e) {} if (!j || !j.ok) throw new Error((j && j.error) || String(t||'sin respuesta').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,160)); return j; });
 }
 function renderStats() {
   var citasActivas = app.citas.filter(function(c){ return c.Estado !== 'cancelada'; });
@@ -2687,7 +2687,7 @@ function bindEvents() {
       g.Factura = j.Factura || ''; app.gastos = (app.gastos||[]).concat([g]); app.gastosError = false; render();
     }).catch(function(err){
       if (err && err.message === 'mezcla') { alert('Para varias páginas elige solo fotos. Si tu factura es un PDF, súbelo él solo.'); gBtn.disabled = false; gBtn.textContent = '+ Guardar gasto'; return; }
-      alert('No se ha podido guardar el gasto. Si no has actualizado el script de Google para las facturas, hazlo primero.');
+      alert('No se ha podido guardar el gasto. Si no has actualizado el script de Google para las facturas, hazlo primero.\n\n(Detalle para Claude: '+((err && err.message) || err)+')');
       gBtn.disabled = false; gBtn.textContent = '+ Guardar gasto';
     });
   });

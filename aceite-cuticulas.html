@@ -26,7 +26,6 @@
   .script { font-family:'Great Vibes',cursive; font-size:2.4rem; line-height:1; color:var(--burdeos); }
   .precio { font-family:'Playfair Display',serif; font-size:2rem; margin:.6rem 0 0; }
   .precio small { font-family:var(--texto); font-size:.9rem; color:var(--rosa); margin-left:.4rem; }
-  .cita { display:inline-block; background:var(--champ); color:var(--burdeos); font-size:.8rem; font-weight:600; padding:.15rem .6rem; border-radius:99px; margin-top:.3rem; }
   .chips { display:flex; flex-wrap:wrap; gap:.4rem; margin:1rem 0; padding:0; list-style:none; }
   .chips li { background:var(--blanco); border:1.5px solid var(--champ); border-radius:99px; padding:.3rem .8rem; font-size:.85rem; font-weight:600; }
   p { margin:.5rem 0; }
@@ -61,7 +60,6 @@
     <div class="script">Nail Glam</div>
     <h2>Aceite de cutículas</h2>
     <p class="precio"><span id="precio"></span><small>bolígrafo de 5 ml</small></p>
-    <span class="cita" id="precioCita"></span>
     <ul class="chips"><li>Nutre en profundidad</li><li>Uñas más fuertes</li><li>Cutículas suaves</li></ul>
     <p>Hecho a mano por mí en el estudio, con aceites naturales y vitamina E. Viene en un bolígrafo con pincel: giras la base, lo aplicas en cada cutícula y masajeas. Perfecto para llevar en el bolso y cuidar tus uñas entre cita y cita.</p>
     <h3 class="sec">Qué hace por tus uñas</h3>
@@ -87,14 +85,13 @@
 </main>
 <script>
   // Cambia aquí los precios si hace falta
-  var PRECIO = 5, PRECIO_CITA = 4, WHATSAPP = "34672574200";
+  var PRECIO = 4, WHATSAPP = "34672574200";
   var n = 1;
   function eur(x){ return x.toLocaleString('es-ES') + ' €'; }
   function pinta(){
     document.getElementById('precio').textContent = eur(PRECIO);
-    document.getElementById('precioCita').textContent = eur(PRECIO_CITA) + ' si lo coges con tu cita';
     document.getElementById('cant').textContent = n;
-    document.getElementById('total').textContent = 'Total: ' + eur(n*PRECIO) + ' (' + eur(n*PRECIO_CITA) + ' con cita)';
+    document.getElementById('total').textContent = 'Total: ' + eur(n*PRECIO);
     var nombre = document.getElementById('nombre').value.trim();
     var msg = 'Hola Estefania! 💅 Quiero ' + n + ' aceite' + (n>1?'s':'') + ' de cutículas Nail Glam.' + (nombre ? ' Soy ' + nombre + '.' : '');
     document.getElementById('btnWa').href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg);

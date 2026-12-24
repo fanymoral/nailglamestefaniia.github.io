@@ -2233,8 +2233,18 @@ function elegirClientaBono(c) {
   var mismoTel = function(x){ return tel && dig(x['Teléfono']) === tel; };
   var conBono = (app.clientas||[]).filter(function(x){ return x.Bono; });
   var porNombre = conBono.filter(mismoNombre);
+  // "Marta" en la cita y "Marta Romero" en la ficha: todas las palabras de uno están en el otro
+  var palabras = function(n){ return nomClave(n).split(' ').filter(Boolean); };
+  var pc = palabras(c.Nombre);
+  var parecido = function(x){
+    var px = palabras(x.Nombre); if (!pc.length || !px.length) return false;
+    var corto = pc.length <= px.length ? pc : px, largo = corto === pc ? px : pc;
+    return corto.every(function(w){ return largo.indexOf(w) >= 0; });
+  };
   var lista;
   if (porNombre.length) lista = porNombre;
+  else if (conBono.filter(function(x){ return mismoTel(x) && parecido(x); }).length) lista = conBono.filter(function(x){ return mismoTel(x) && parecido(x); });
+  else if (conBono.filter(parecido).length === 1) lista = conBono.filter(parecido);
   else {
     // Por teléfono solo si no hay otra ficha con el nombre de la cita (si la hay, ese teléfono es de otra persona)
     var fichaPropia = (app.clientas||[]).some(mismoNombre);
@@ -3233,8 +3243,20 @@ function bindEvents() {
         return m && m[1].trim() !== data.Bono && c.Estado !== 'cancelada' && c.Estado !== 'completada'
           && ((data['Teléfono'] && dig(c['Teléfono']||c.Telefono) === dig(data['Teléfono'])) || (c.Nombre||'').toLowerCase() === String(originalNombre||'').toLowerCase());
       }) : [];
+      // Citas con otro nombre (el nombre antiguo de la ficha o el mismo teléfono): ofrecer ponerles el nombre de la ficha
+      var telF = dig(data['Teléfono']);
+      var renombrar = (app.citas||[]).filter(function(c){
+        if (nomClave(c.Nombre) === nomClave(nombre)) return false;
+        return (telF.length >= 9 && dig(c['Teléfono']||c.Telefono) === telF) || (originalNombre && nomClave(c.Nombre) === nomClave(originalNombre));
+      });
+      if (renombrar.length) {
+        var nombresViejos = renombrar.map(function(c){ return String(c.Nombre||'').trim(); }).filter(function(n,i,a){ return n && a.indexOf(n)===i; });
+        if (!confirm('Hay '+renombrar.length+' cita'+(renombrar.length!==1?'s':'')+' a nombre de «'+nombresViejos.join('», «')+'» con este teléfono.\n\n¿Ponerles a todas el nombre «'+nombre+'» en la agenda?')) renombrar = [];
+      }
       apiPatch('Clientas','Nombre',originalNombre,data).then(function(){
         return Promise.all(pend.map(function(c){ return apiPatch('Citas','ID',c.ID,{Notas: String(c.Notas).replace(/Bono:\s*Bono 3 [^.]+\./, 'Bono: '+data.Bono+'.')}); }));
+      }).then(function(){
+        return Promise.all(renombrar.map(function(c){ return apiPatch('Citas','ID',c.ID,{Nombre: nombre}); }));
       }).then(function(){ app.clientaEditing=null; loadData(); });
     }
   });

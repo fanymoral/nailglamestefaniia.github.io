@@ -2223,15 +2223,25 @@ function renderDeudaCita(c) {
     +'<input id="deudaInput" type="number" min="0" step="0.5" placeholder="€" style="width:70px;border:1.5px solid var(--blush);border-radius:6px;padding:0.25rem 0.4rem;font-family:DM Sans,sans-serif;">'
     +'<button id="deudaApuntarBtn" style="font-size:0.72rem;padding:0.3rem 0.6rem;background:none;border:1.5px solid #B45309;color:#B45309;border-radius:8px;cursor:pointer;font-family:DM Sans,sans-serif;">Apuntar</button></span></div>';
 }
+function nomClave(n) { return String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toLowerCase(); }
 function elegirClientaBono(c) {
+  // Si dos clientas comparten teléfono (madre e hija...), manda el NOMBRE de la cita.
   var dig = function(t){ return String(t||'').replace(/\D/g,'').slice(-9); };
   var tel = dig(c['Teléfono']||c.Telefono);
-  var nom = (c.Nombre||'').toLowerCase();
-  var lista = (app.clientas||[]).filter(function(x){
-    return x.Bono && ((tel && dig(x['Teléfono']) === tel) || (x.Nombre||'').toLowerCase() === nom);
-  });
-  lista.sort(function(a,b){
-    var ta = tel && dig(a['Teléfono']) === tel ? 0 : 1, tb = tel && dig(b['Teléfono']) === tel ? 0 : 1;
+  var nom = nomClave(c.Nombre);
+  var mismoNombre = function(x){ return nom && nomClave(x.Nombre) === nom; };
+  var mismoTel = function(x){ return tel && dig(x['Teléfono']) === tel; };
+  var conBono = (app.clientas||[]).filter(function(x){ return x.Bono; });
+  var porNombre = conBono.filter(mismoNombre);
+  var lista;
+  if (porNombre.length) lista = porNombre;
+  else {
+    // Por teléfono solo si no hay otra ficha con el nombre de la cita (si la hay, ese teléfono es de otra persona)
+    var fichaPropia = (app.clientas||[]).some(mismoNombre);
+    lista = fichaPropia ? [] : conBono.filter(mismoTel);
+  }
+  lista = lista.slice().sort(function(a,b){
+    var ta = mismoTel(a) ? 0 : 1, tb = mismoTel(b) ? 0 : 1;
     if (ta !== tb) return ta - tb;
     return (parseInt(a.BonoSesiones||0,10)||0) - (parseInt(b.BonoSesiones||0,10)||0);
   });
@@ -2294,11 +2304,8 @@ function bonoDeCita(c) {
 
 // En la ficha de la cita: botón para añadir un bono si la clienta no tiene uno con sesiones
 function clientaConBono(c) {
-  var dig = function(t){ return String(t||'').replace(/\D/g,'').slice(-9); };
-  var tel = dig(c['Teléfono']||c.Telefono);
-  return (app.clientas||[]).find(function(x){
-    return x.Bono && (parseInt(x.BonoSesiones||0,10)||0) > 0 && ((tel && dig(x['Teléfono']) === tel) || (x.Nombre||'').toLowerCase() === (c.Nombre||'').toLowerCase());
-  });
+  var cl = elegirClientaBono(c);
+  return (cl && (parseInt(cl.BonoSesiones||0,10)||0) > 0) ? cl : undefined;
 }
 function renderModalAddBono(c) {
   var cb = clientaConBono(c);
@@ -2684,7 +2691,7 @@ function bindEvents() {
     var files = gArc ? gArc.files : [];
     gBtn.disabled = true; gBtn.textContent = files.length ? 'Subiendo factura…' : 'Guardando…';
     leerFacturas(files).then(function(a){ return guardarGasto(g, a); }).then(function(j){
-      g.Factura = j.Factura || ''; app.gastos = (app.gastos||[]).concat([g]); app.gastosError = false; render();
+      g.Factura = j.Factura || ''; app.gastos = (app.gastos||[]).concat([g]); app.gastosError = false; var mesG = String(g.Fecha).substring(0,7); var otroMes = mesG !== (app.statsMonth || new Date().toISOString().substring(0,7)); app.statsMonth = mesG; render(); if (otroMes) alert('✅ Gasto guardado en '+new Date(mesG+'-15').toLocaleDateString('es-ES',{month:'long',year:'numeric'})+'. Te he puesto ese mes para que lo veas.');
     }).catch(function(err){
       if (err && err.message === 'mezcla') { alert('Para varias páginas elige solo fotos. Si tu factura es un PDF, súbelo él solo.'); gBtn.disabled = false; gBtn.textContent = '+ Guardar gasto'; return; }
       alert('No se ha podido guardar el gasto. Si no has actualizado el script de Google para las facturas, hazlo primero.\n\n(Detalle para Claude: '+((err && err.message) || err)+')');

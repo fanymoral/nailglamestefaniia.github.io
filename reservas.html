@@ -43,6 +43,18 @@
   .service-btn:hover { border-color: var(--blush); background: #FFF6FA; }
   .service-btn.selected { border-color: var(--rose); background: #FFF4F8; }
   .service-btn.selected::after { content: '✓'; position: absolute; top: 10px; right: 12px; color: var(--rose); font-size: 0.9rem; }
+  .sv-top { display:flex; justify-content:space-between; align-items:baseline; gap:0.6rem; padding-right:1.2rem; }
+  .sv-top .service-price { margin-top:0; white-space:nowrap; }
+  .sv-otro { display:flex; align-items:center; gap:0.5rem; margin-top:0.7rem; padding:0.55rem 0.7rem; background:#fff; border:1.5px dashed var(--blush); border-radius:10px; font-size:0.78rem; color:var(--espresso); cursor:pointer; }
+  .sv-otro input { width:18px; height:18px; accent-color:var(--rose); }
+  .sv-hint { margin-top:0.4rem; font-size:0.68rem; color:var(--rose); opacity:0.8; }
+  .sv-chips { display:flex; gap:0.5rem; justify-content:center; position:sticky; top:0; z-index:5; padding:0.5rem 0; margin:-0.3rem 0 0.8rem; background:var(--white, #fff); }
+  .sv-chip { text-decoration:none; color:var(--espresso); font-size:0.8rem; padding:0.4rem 0.8rem; border-radius:20px; font-weight:500; }
+  .sv-subt { font-size:0.8rem; font-weight:500; color:var(--espresso); margin:0.9rem 0 0.5rem; }
+  .sv-grid-mini { display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; }
+  .service-btn.sv-mini { padding:0.8rem 0.8rem; }
+  .sv-mini .service-name { font-size:0.98rem; }
+  .sv-mini .sv-top { flex-direction:column; gap:0.1rem; }
   .service-name { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 400; color: var(--espresso); margin-bottom: 0.2rem; }
   .service-detail { font-size: 0.72rem; color: var(--warm-gray); line-height: 1.4; }
   .service-price { margin-top: 0.6rem; font-size: 0.9rem; font-weight: 500; color: var(--rose); }
@@ -179,20 +191,21 @@ var CONFIG = {
     6: []
   },
   services: [
-    {id:"semi",     name:"Semipermanente",           desc:"Semipermanente con nivelación y manicura combinada. Cutícula impecable, uña lisa y uniforme, limado y forma a tu gusto. Acabado con aceite de cutículas",                duration:60,  price:"20€"},
+    {id:"semi",     name:"Semipermanente",           desc:"Esmaltado de color con nivelación, que dura semanas con brillo. Te cuido la cutícula, dejo la uña lisa y le doy la forma que quieras. ✨ Recomendado para uñas cortas o medias",                duration:60,  price:"20€"},
     {id:"semi-ret", name:"Semipermanente + retirada de otro centro", desc:"Retiro con cuidado el producto que traes de otro centro y te hago tu semipermanente con nivelación y manicura combinada", duration:60, price:"23€"},
-    {id:"gel",      name:"Refuerzo con Gel",          desc:"Refuerzo de gel con nivelación y manicura combinada. Fortalece tu uña natural para que crezca sin romperse. Cutícula impecable, uña lisa y uniforme, limado y forma a tu gusto. Acabado con aceite de cutículas",duration:60,  price:"22€"},
+    {id:"gel",      name:"Refuerzo con Gel",          desc:"Capa de gel sobre tu uña natural para que se haga más fuerte y crezca sin romperse. Te cuido la cutícula, dejo la uña lisa y le doy la forma que quieras. ✨ Recomendado para uñas medias o largas",duration:60,  price:"22€"},
     {id:"gel-ret",  name:"Refuerzo de gel + retirada de otro centro", desc:"Retiro con cuidado el producto que traes de otro centro y te hago tu refuerzo de gel con nivelación y manicura combinada", duration:60, price:"25€"},
-    {id:"acrigel",  name:"Acrigel",                   desc:"Alargamiento de uñas con acrigel y manicura combinada. Tú eliges el largo y la forma, y quedan unas uñas resistentes, ligeras y de aspecto natural. Acabado con aceite de cutículas",               duration:90,  price:"30€"},
-    {id:"relleno-acri", name:"Relleno de Acrigel",     desc:"Mantenimiento y relleno de tu acrigel para mantenerlo perfecto",duration:90, price:"27€"},
-    {id:"pies",     name:"Pies",                      desc:"Tratamiento y esmaltado semipermanente en pies",           duration:30,  price:"18€"},
+    {id:"acrigel",  name:"Acrigel",                   desc:"Uñas alargadas: tú eliges el largo y la forma. Quedan resistentes, ligeras y con aspecto natural",               duration:90,  price:"30€"},
+    {id:"relleno-acri", name:"Relleno de Acrigel",     desc:"Mantenimiento de tu acrigel: relleno la parte que ha crecido y te las dejo como el primer día",duration:90, price:"27€"},
+    {id:"pies",     name:"Pies",                      desc:"Color semipermanente en los pies, con limado y cutículas cuidadas. Dura semanas con brillo",           duration:30,  price:"18€"},
     {id:"pedicura", name:"Pedicura Spa",               desc:"Tratamiento completo de pies: jelly spa, lima en seco, exfoliación e hidratación profunda. No incluye esmaltado. Un lujo para tus pies 💆‍♀️", duration:45, price:"30€"},
-    {id:"deco-basic", name:"Decoración básica",      desc:"Efecto cromado, línea, puntos, degradados, efecto glitter o 3D en una uña",                                                                         duration:0,  price:"2€"},
+    {id:"deco-basic", name:"Decoración básica",      desc:"Efecto cromado, línea, puntos, degradados, efecto glitter (en todas las uñas) o 3D en una uña",                                                                         duration:0,  price:"2€"},
     {id:"deco-mid",   name:"Decoración media",       desc:"Efecto mármol, flores, líneas geométricas en todas las uñas",                                                                                          duration:0,  price:"3€"},
     {id:"deco-full",  name:"Nail art completo",       desc:"Diseños elaborados a mano, pedrería, perlas, efecto 3D, encapsulado de flores secas, combinación de múltiples técnicas o diseño totalmente personalizado", duration:30, price:"7€"},
     {id:"ret-semi", name:"Solo retirada",   desc:"Solo retirada del esmalte, con limado de la uña y una base de vitamina",duration:30,  price:"7€"},
     {id:"ret-acri", name:"Retirada Acrigel",          desc:"Retirada completa de acrigel",              duration:30,  price:"10€"},
-    {id:"ret-pies", name:"Retirada de Pies",          desc:"Retirada del esmalte semipermanente de los pies", duration:15,  price:"5€"}
+    {id:"ret-pies", name:"Retirada de Pies",          desc:"Retirada del esmalte semipermanente de los pies", duration:15,  price:"5€"},
+    {id:"aceite",   name:"Aceite de cutículas",       desc:"Botecito de aceite de cutículas para llevártelo a casa y tener las uñas y cutículas hidratadas entre cita y cita", duration:0,  price:"4€"}
   ]
 };
 
@@ -469,24 +482,25 @@ function hoyISO2027(){ var d=new Date(); return d.getFullYear()+'-'+String(d.get
 var PRECIOS_2027 = hoyISO2027() >= DESDE_PRECIOS_2027;
 if (PRECIOS_2027) {
   CONFIG.services.forEach(function(s){
-    if (s.id === 'gel') s.price = '23€';
-    if (s.id === 'gel-ret') s.price = '26€';
+    // 1-ene-2027: el refuerzo de gel se queda en 22€ (con retirada 25€)
   });
 }
-var BONOS = PRECIOS_2027 ? [
+// Desde el 1 de febrero de 2027: masajeador de pies incluido en semi, refuerzo de gel y acrigel
+var DESDE_MASAJE = '2027-02-01';
+if (hoyISO2027() >= DESDE_MASAJE) {
+  CONFIG.services.forEach(function(s){
+    if (['semi','semi-ret','gel','gel-ret','acrigel'].indexOf(s.id) >= 0) s.desc += '. 🦶 Incluye masajeador de pies para que te relajes mientras te hago las uñas';
+  });
+}
+// 1-ene-2027: solo bonos de semipermanente y refuerzo con gel, al precio de siempre.
+// Desde el inicio de la temporada de verano suben solos (2€ menos por sesión que sueltos).
+var DESDE_BONOS_VERANO = '2027-06-01';
+var BONOS = hoyISO2027() >= DESDE_BONOS_VERANO ? [
   {id:'bono-semi', name:'Bono 3 Semipermanentes', normal:'60€', precio:'54€', ahorro:'6€'},
-  {id:'bono-gel',  name:'Bono 3 Refuerzo con Gel', normal:'69€', precio:'63€', ahorro:'6€'},
-  {id:'bono-pies', name:'Bono 3 Pies', normal:'54€', precio:'48€', ahorro:'6€'},
-  {id:'bono-acri', name:'Bono 3 Acrigel', normal:'90€', precio:'84€', ahorro:'6€'},
-  {id:'bono-gel-pies', name:'Bono 3 Refuerzo Gel + Semi Pies', normal:'123€', precio:'117€', ahorro:'6€'},
-  {id:'bono-semi-pies', name:'Bono 3 Semi Manos + Semi Pies', normal:'114€', precio:'108€', ahorro:'6€'}
+  {id:'bono-gel',  name:'Bono 3 Refuerzo con Gel', normal:'66€', precio:'60€', ahorro:'6€'}
 ] : [
   {id:'bono-semi', name:'Bono 3 Semipermanentes', normal:'60€', precio:'50€', ahorro:'10€'},
-  {id:'bono-gel',  name:'Bono 3 Refuerzo con Gel', normal:'69€', precio:'55€', ahorro:'14€'},
-  {id:'bono-pies', name:'Bono 3 Pies', normal:'54€', precio:'48€', ahorro:'6€'},
-  {id:'bono-acri', name:'Bono 3 Acrigel', normal:'90€', precio:'78€', ahorro:'12€'},
-  {id:'bono-gel-pies', name:'Bono 3 Refuerzo Gel + Semi Pies', normal:'120€', precio:'105€', ahorro:'15€'},
-  {id:'bono-semi-pies', name:'Bono 3 Semi Manos + Semi Pies', normal:'114€', precio:'100€', ahorro:'14€'}
+  {id:'bono-gel',  name:'Bono 3 Refuerzo con Gel', normal:'66€', precio:'55€', ahorro:'11€'}
 ];
 
 function renderPayModal() {
@@ -527,7 +541,7 @@ function renderBonoModal() {
   return '<div class="bono-modal-bg" id="bonoModalBg">'
     +'<div class="bono-modal">'
     +'<div class="bono-modal-title">🎟️ ¿Sabías que tengo bonos?</div>'
-    +'<div class="bono-modal-sub">Ahorra comprando un bono de 3 sesiones. Paga una vez y úsalo cuando quieras.<br><strong>Validez: 4 meses desde la fecha de compra.</strong><br>Pago en efectivo hasta el 1 de enero.<br><span style="font-size:0.72rem;color:#CCC;">El bono es personal e intransferible. No reembolsable una vez activado.</span></div>'
+    +'<div class="bono-modal-sub">Ahorra comprando un bono de 3 sesiones. Paga una vez y úsalo cuando quieras.<br><strong>Validez: 4 meses desde la fecha de compra.</strong><br><span style="font-size:0.72rem;color:#CCC;">El bono es personal e intransferible. No reembolsable una vez activado.</span></div>'
     +opts
     +'<button class="btn-primary" id="bonoConfirmBtn" style="margin-top:1rem;">'+(state.bonoType?'Usar mi bono de '+state.bonoType:'Continuar sin bono')+'</button>'
     +'<button class="btn-secondary" id="bonoSkipBtn" style="margin-top:0.5rem;">No me interesa por ahora</button>'
@@ -564,28 +578,63 @@ function render() {
 }
 
 function renderStep1() {
+  // Lista de servicios más clara: menos tarjetas, precio a la vista, detalles al elegir
+  var CORTO = {
+    'semi':'Manicura combinada + esmaltado semipermanente'+(hoyISO2027()>=DESDE_MASAJE?' · 🦶 con masaje de pies':''),
+    'gel':'Fortalece tu uña natural para que crezca sin romperse'+(hoyISO2027()>=DESDE_MASAJE?' · 🦶 con masaje de pies':''),
+    'acrigel':'Alargamiento: tú eliges el largo y la forma'+(hoyISO2027()>=DESDE_MASAJE?' · 🦶 con masaje de pies':''),
+    'relleno-acri':'Mantenimiento de tu acrigel',
+    'pies':'Esmaltado semipermanente en pies',
+    'pedicura':'Tratamiento completo de pies (sin esmaltado)'
+  };
+  var OTRO = {'semi':'semi-ret','gel':'gel-ret'};
+  var byId = function(id){ return CONFIG.services.filter(function(s){ return s.id===id; })[0]; };
+  var elegido = function(id){ return state.services.some(function(x){ return x.id===id; }); };
   var groups = [
-    { label: '💅 Manos', ids: ['semi','semi-ret','gel','gel-ret','acrigel','relleno-acri'] },
-    { label: '🦶 Pies', ids: ['pies','pedicura'] },
-    { label: '✨ Extras', ids: ['deco-basic','deco-mid','deco-full','ret-semi','ret-acri','ret-pies'] }
+    { key:'manos', label: '💅 Manos', color:'#F2C4D8', subs:[{ids:['semi','gel','acrigel','relleno-acri']}] },
+    { key:'pies', label: '🦶 Pies', color:'#F7D4B8', subs:[{ids:['pies','pedicura']}] },
+    { key:'extras', label: '✨ Extras', color:'#D8C8F0', sub:'Para añadir a tu servicio', subs:[
+      {titulo:'🎨 Decoración', ids:['deco-basic','deco-mid','deco-full']},
+      {titulo:'🧽 Retiradas', ids:['ret-semi','ret-acri','ret-pies'], mini:true},
+      {titulo:'🎁 Para llevar a casa', ids:['aceite'], mini:true}
+    ]}
   ];
-
-  var btns = groups.map(function(g){
-    var groupBtns = CONFIG.services.filter(function(s){ return g.ids.indexOf(s.id)>=0; }).map(function(s){
-      var sel=state.services.some(function(x){return x.id===s.id;})?' selected':'';
-      return '<button class="service-btn'+sel+'" data-sid="'+s.id+'"><div class="service-name">'+s.name+'</div><div class="service-detail">'+s.desc+(s.duration>0?' · '+s.duration+' min':'')+'</div><div class="service-price">'+s.price+'</div></button>';
+  function tarjeta(id, mini){
+    var base = byId(id); if (!base) return '';
+    var alt = OTRO[id] ? byId(OTRO[id]) : null;
+    var conOtro = alt && elegido(alt.id);
+    var sel = elegido(id) || conOtro;
+    var s = conOtro ? alt : base;
+    var dur = s.duration>0 ? s.duration+' min' : '';
+    if (mini) {
+      return '<div class="service-btn sv-mini'+(sel?' selected':'')+'" role="button" data-sid="'+s.id+'">'
+        +'<div class="sv-top"><span class="service-name">'+s.name+'</span><span class="service-price">'+s.price+'</span></div>'
+        +'<div class="service-detail">'+s.desc+(dur?' · '+dur:'')+'</div>'
+        +'</div>';
+    }
+    return '<div class="service-btn'+(sel?' selected':'')+'" role="button" data-sid="'+s.id+'">'
+      +'<div class="sv-top"><span class="service-name">'+base.name+'</span><span class="service-price">'+s.price+'</span></div>'
+      +'<div class="service-detail">'+base.desc+(dur?' · '+dur:'')+'</div>'
+      +(alt ? '<label class="sv-otro" data-swap="'+id+'"><input type="checkbox"'+(conOtro?' checked':'')+'><span>Vengo con uñas de otro centro <b>(+3€, retirada incluida)</b></span></label>' : '')
+      +'</div>';
+  }
+  var chips = '<div class="sv-chips">'+groups.map(function(g){ return '<a href="#sv-'+g.key+'" class="sv-chip" style="background:'+g.color+'">'+g.label+'</a>'; }).join('')+'</div>';
+  var btns = chips + groups.map(function(g){
+    var cuerpo = g.subs.map(function(sb){
+      var items = sb.ids.map(function(id){ return tarjeta(id, sb.mini); }).join('');
+      return (sb.titulo?'<div class="sv-subt">'+sb.titulo+'</div>':'')
+        +'<div class="'+(sb.mini?'sv-grid-mini':'services-grid')+'">'+items+'</div>';
     }).join('');
-    var colors = {'💅 Manos':'#F2C4D8','🦶 Pies':'#F7D4B8','✨ Extras':'#D8C8F0'};
-    var color = colors[g.label] || 'var(--light-gray)';
-    return '<div style="margin-bottom:1.5rem;">'
+    return '<div id="sv-'+g.key+'" style="margin-bottom:1.5rem;scroll-margin-top:70px">'
       +'<div style="text-align:center;margin-bottom:0.8rem;display:flex;align-items:center;gap:0.8rem;">'
       +'<div style="flex:1;height:2px;background:var(--blush);border-radius:2px;"></div>'
-      +'<div style="background:'+color+';border-radius:10px;padding:0.6rem 1.2rem;display:inline-block;">'
-      +'<span style="font-size:1rem;font-weight:500;color:var(--espresso);letter-spacing:0.1em;text-transform:uppercase;">'+g.label+'</span>'
+      +'<div style="background:'+g.color+';border-radius:10px;padding:0.5rem 1.1rem;display:inline-block;">'
+      +'<span style="font-size:0.95rem;font-weight:500;color:var(--espresso);letter-spacing:0.1em;text-transform:uppercase;">'+g.label+'</span>'
       +'</div>'
       +'<div style="flex:1;height:2px;background:var(--blush);border-radius:2px;"></div>'
       +'</div>'
-      +'<div class="services-grid">'+groupBtns+'</div>'
+      +(g.sub?'<div style="text-align:center;font-size:0.78rem;color:var(--warm-gray);margin:-0.3rem 0 0.6rem">'+g.sub+'</div>':'')
+      +cuerpo
       +'</div>';
   }).join('');
 
@@ -611,7 +660,7 @@ function renderStep1() {
   var regalo = '<div class="card" style="margin-bottom:1rem"><div class="card-title">🎁 ¿Te han regalado una tarjeta?<small>Mete tu código de tarjeta regalo (opcional)</small></div>'
     +'<input class="form-input" id="iGiftCode" type="text" placeholder="Ej: NG-1234" value="'+esc(state.giftCode)+'" maxlength="12" autocomplete="off" style="text-transform:uppercase">'
     +'<div id="giftInfo" style="font-size:0.82rem;margin-top:0.4rem;line-height:1.4"></div></div>';
-  return regalo + '<div class="card"><div class="card-title">Elige tus servicios<small>Puedes seleccionar más de uno</small></div><div class="services-grid">'+btns+'</div>'
+  return regalo + '<div class="card"><div class="card-title">Elige tus servicios<small>Elige uno principal y, si quieres, añade extras</small></div>'+btns
     +summaryHtml
     +'<div style="margin-top:1.5rem"><button class="btn-primary" id="btn1"'+(state.services.length?'':' disabled')+'>Continuar →</button></div>'
     +'</div>'
@@ -740,7 +789,7 @@ function renderStep3() {
   return '<div class="card"><div class="card-title">Tus datos<small>Para confirmar y recordarte la cita</small></div>'
     +'<div class="form-row"><label class="form-label">Nombre y apellidos *</label><input class="form-input" id="iName" type="text" placeholder="Ej: Laura García" value="'+esc(state.name)+'" maxlength="60"></div>'
     +'<div class="form-row"><label class="form-label">Teléfono (WhatsApp) *</label><input class="form-input" id="iPhone" type="tel" placeholder="Ej: 612 345 678" value="'+esc(state.phone)+'" maxlength="20"></div>'
-    +'<div class="form-row"><label class="form-label">Email (opcional)</label><input class="form-input" id="iEmail" type="email" placeholder="Para enviarte la confirmación de tu cita" value="'+esc(state.email||'')+'" maxlength="80"></div>'
+    +'<div class="form-row"><label class="form-label">Email (opcional, pero recomendado)</label><input class="form-input" id="iEmail" type="email" placeholder="Te aviso por email el día antes de tu cita" value="'+esc(state.email||'')+'" maxlength="80"></div>'
     +'<div class="form-row"><label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;font-size:0.85rem;color:var(--espresso)"><input type="checkbox" id="iFirstTime" '+(state.firstTime?'checked':'')+' style="width:18px;height:18px;accent-color:var(--rose)"> ✨ Es mi primera vez contigo</label></div>'
 
     +'<div class="form-row"><label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;font-size:0.85rem;color:var(--espresso)"><input type="checkbox" id="iHasBono" '+(state.hasBono?'checked':'')+' style="width:18px;height:18px;accent-color:var(--rose)"> 🎟️ Tengo un bono</label></div>'
@@ -748,7 +797,6 @@ function renderStep3() {
     +'<div class="form-row"><label class="form-label">¿Algo que deba saber? (opcional)</label><textarea class="form-input" id="iNotes" placeholder="Alergias, preferencias de color...">'+esc(state.notes)+'</textarea></div>'
     +'<div class="info-banner"><strong>📋 Política de cancelación:</strong> Si necesitas cancelar o cambiar tu cita, avísame con al menos <strong>24 horas de antelación</strong> por WhatsApp. Las inasistencias repetidas sin aviso pueden afectar a futuras reservas. ¡Gracias por tu comprensión! 💕</div>'
     +'<div class="info-banner" style="margin-top:0.6rem"><strong>⏰ Puntualidad:</strong> Si llegas con más de 15 minutos de retraso, puede que tengamos que reprogramar tu cita para no afectar a otras clientas.</div>'
-    +'<div style="background:#FFF3CD;border:1.5px solid #FFCC00;border-radius:10px;padding:0.8rem 1rem;margin-top:0.6rem;font-size:0.85rem;color:#856404;text-align:center;"><strong>💵 Pago en efectivo hasta el 1 de enero de 2027</strong></div>'
     +'<div class="info-banner" style="margin-top:0.6rem"><strong>📱 Confirmación:</strong> Al confirmar recibirás un resumen para enviarme por WhatsApp.</div>'
     +'<div style="margin-top:0.8rem;font-size:0.72rem;color:var(--warm-gray);text-align:center;line-height:1.5;">🔒 Tus datos (nombre y teléfono) se usan únicamente para gestionar tu cita y no se comparten con terceros.</div>'
     +'<div style="margin-top:1.5rem"><button class="btn-primary" id="btn3">Revisar cita →</button><button class="btn-secondary" id="back3">← Volver</button></div></div>';
@@ -811,6 +859,26 @@ function renderStep4() {
     +'<button class="btn-primary btn-latido" id="btnConfirm">✓ Confirmar reserva</button><button class="btn-secondary" id="back4">← Volver</button></div>';
 }
 
+// Archivo de calendario con aviso el día antes y 2 horas antes (iPhone lo abre y deja «Añadir al calendario»)
+function descargarCalendario() {
+  var svcNames = state.services.map(function(s){ return s.name; }).join(' + ');
+  var ini = state.date.replace(/-/g,'')+'T'+state.time.replace(':','')+'00';
+  var endM = timeToMins(state.time)+(getTotalDur()||30);
+  var fin = state.date.replace(/-/g,'')+'T'+pad(Math.floor(endM/60))+pad(endM%60)+'00';
+  var ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Nail Glam//Reservas//ES','BEGIN:VEVENT',
+    'UID:'+ini+'-'+Date.now()+'@nailglam','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z',
+    'DTSTART;TZID=Europe/Madrid:'+ini,'DTEND;TZID=Europe/Madrid:'+fin,
+    'SUMMARY:Nail Glam · '+svcNames.replace(/[,;]/g,' '),
+    'DESCRIPTION:Cita con Estefanía. Para cambiarla o cancelarla: https://fanymoral.github.io/nailglamestefaniia.github.io/cancelar.html',
+    'BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:Mañana tienes cita en Nail Glam','END:VALARM',
+    'BEGIN:VALARM','TRIGGER:-PT2H','ACTION:DISPLAY','DESCRIPTION:Tu cita en Nail Glam es en 2 horas','END:VALARM',
+    'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  var blob = new Blob([ics], {type:'text/calendar;charset=utf-8'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a'); a.href = url; a.download = 'cita-nail-glam.ics';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 10000);
+}
 function renderSuccess() {
   var d=new Date(state.date+'T12:00:00');
   var svcNames=state.services.map(function(s){return s.name;}).join(' + ');
@@ -839,9 +907,12 @@ function renderSuccess() {
     +'<p style="font-size:0.8rem;color:var(--warm-gray);margin-bottom:0.6rem;">📷 ¡Comparte tu look en Instagram y etiquétanos!</p>'
     +'<a href="https://instagram.com/nails.estefaniam" target="_blank" class="ig-link">Síguenos @nails.estefaniam</a>'
     +'</div>'
-    +'<div style="margin-top:0.8rem;">'
-    +'<a href="data:text/calendar;charset=utf8,BEGIN:VCALENDAR%0AVERSION:2.0%0ABEGIN:VEVENT%0ADTSTART:'+state.date.replace(/-/g,'')+'T'+state.time.replace(':','')+'00%0ADTEND:'+dtEnd+'%0ASUMMARY:Nail+Glam+Estefania+-+'+encodeURIComponent(svcNames)+'%0AEND:VEVENT%0AEND:VCALENDAR" download="cita-nail-glam.ics" style="display:block;text-align:center;padding:0.7rem;background:var(--light-gray);border-radius:10px;text-decoration:none;color:var(--espresso);font-size:0.82rem;">📅 Guardar en mi calendario</a>'
-    +'</div>'
+    +'<div style="margin-top:1rem;">'
+    +'<p style="font-size:0.8rem;color:var(--warm-gray);margin-bottom:0.5rem;">📅 Guárdala en tu calendario para que no se te olvide</p>'
+    +'<div style="display:flex;gap:0.5rem;">'
+    +'<button type="button" id="btnCalIcs" onclick="descargarCalendario()" style="flex:1;padding:0.7rem;background:var(--light-gray);border:none;border-radius:10px;color:var(--espresso);font-size:0.8rem;cursor:pointer;font-family:inherit;">📱 iPhone / otros</button>'
+    +'<a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Nail Glam · '+svcNames)+'&dates='+state.date.replace(/-/g,'')+'T'+state.time.replace(':','')+'00/'+dtEnd+'&ctz=Europe/Madrid&details='+encodeURIComponent('Cita con Estefanía (Nail Glam). Para cambiarla o cancelarla: https://fanymoral.github.io/nailglamestefaniia.github.io/cancelar.html')+'" target="_blank" rel="noopener" style="flex:1;text-align:center;padding:0.7rem;background:var(--light-gray);border-radius:10px;text-decoration:none;color:var(--espresso);font-size:0.8rem;">🗓️ Google Calendar</a>'
+    +'</div></div>'
     +'<button class="btn-secondary" id="btnNew" style="margin-top:0.8rem">Hacer otra reserva</button>'
     +'</div>';
 }
@@ -850,6 +921,22 @@ function bind() {
   // Servicios "base" alternativos entre sí: solo uno de estos a la vez
   var BASE_SERVICES = ['semi','semi-ret','gel','gel-ret','acrigel','relleno-acri'];
   var DECO_SERVICES = ['deco-basic','deco-mid','deco-full'];
+  document.querySelectorAll('.sv-otro').forEach(function(lb){
+    lb.addEventListener('click', function(e){
+      e.stopPropagation(); e.preventDefault();
+      var base = lb.dataset.swap, alt = base+'-ret';
+      var idx = state.services.findIndex(function(s){ return s.id===base || s.id===alt; });
+      if (idx < 0) {
+        // Marcar la casilla sin haber elegido el servicio: se elige ya con retirada
+        var otra = state.services.find(function(s){ return BASE_SERVICES.indexOf(s.id)>=0; });
+        if (otra) { alert('Ya tienes elegido "'+otra.name+'". Si quieres cambiar, primero quítalo.'); return; }
+        state.services.push(CONFIG.services.find(function(s){ return s.id===alt; }));
+        state.showBrokenModal = true; state.date=null; state.time=null; render(); return;
+      }
+      var nuevo = CONFIG.services.find(function(s){ return s.id === (state.services[idx].id===base ? alt : base); });
+      state.services[idx] = nuevo; state.date=null; state.time=null; render();
+    });
+  });
   document.querySelectorAll('.service-btn').forEach(function(btn){
     btn.addEventListener('click',function(){
       var svc=CONFIG.services.find(function(s){return s.id===btn.dataset.sid;});
@@ -1021,6 +1108,13 @@ function bind() {
     state.hasBono=document.getElementById('iHasBono').checked;
     state.bonoType=state.hasBono?(document.getElementById('iBonoType')?document.getElementById('iBonoType').value:''):'';
     if (state.hasBono && !state.bonoType){ alert('Por favor selecciona el tipo de bono.'); return; }
+    // Si ningún servicio elegido entra en su bono, esta cita no gasta sesión del bono
+    var CUBRE = {'Bono 3 Semipermanentes':['semi','semi-ret'], 'Bono 3 Refuerzo con Gel':['gel','gel-ret'], 'Bono 3 Pies':['pies'], 'Bono 3 Acrigel':['acrigel','relleno-acri'], 'Bono 3 Refuerzo Gel + Semi Pies':['gel','gel-ret','pies'], 'Bono 3 Semi Manos + Semi Pies':['semi','semi-ret','pies']};
+    if (state.hasBono && CUBRE[state.bonoType] && !state.services.some(function(s){ return CUBRE[state.bonoType].indexOf(s.id) >= 0; })) {
+      alert('Tu '+state.bonoType+' no incluye el servicio que has elegido, así que esta cita no gasta ninguna sesión de tu bono y se paga aparte. 💕');
+      state.hasBono = false; state.bonoType = '';
+      var hb = document.getElementById('iHasBono'); if (hb) hb.checked = false;
+    }
 
     // Buscar sus citas y su bono (el servidor solo devuelve los de este teléfono)
     var phoneDigits = p.replace(/\D/g,'');
@@ -1074,7 +1168,9 @@ function bind() {
   });
   var bc=document.getElementById('btnConfirm');
   if (bc) bc.addEventListener('click',function(){
-    state.showPayModal = true; render();
+    // Ya no sale el aviso de pago en efectivo: se confirma directamente
+    bc.disabled = true; bc.textContent = 'Procesando...';
+    confirmBooking();
   });
 } // end bind()
 

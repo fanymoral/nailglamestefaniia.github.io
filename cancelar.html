@@ -95,11 +95,12 @@ var SERVICIOS = [
   {id:'deco-full', name:'Nail art completo', duration:30, price:'7€', grupo:'Extras'},
   {id:'ret-semi', name:'Solo retirada', duration:30, price:'7€', grupo:'Extras'},
   {id:'ret-acri', name:'Retirada Acrigel', duration:30, price:'10€', grupo:'Extras'},
-  {id:'ret-pies', name:'Retirada de Pies', duration:15, price:'5€', grupo:'Extras'}
+  {id:'ret-pies', name:'Retirada de Pies', duration:15, price:'5€', grupo:'Extras'},
+  {id:'aceite', name:'Aceite de cutículas', duration:0, price:'4€', grupo:'Extras'}
 ];
 // Desde el 1 de enero de 2027: refuerzo de gel a 23€ (con retirada, 26€)
 (function(){ var d=new Date(), h=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  if (h >= '2027-01-01') SERVICIOS.forEach(function(s){ if (s.id==='gel') s.price='23€'; if (s.id==='gel-ret') s.price='26€'; }); })();
+  /* 1-ene-2027: al final el refuerzo de gel se queda en 22€ (con retirada 25€) */ })();
 var BASE_SERVICES = ['semi','semi-ret','gel','gel-ret','acrigel','relleno-acri'];
 var DECO_SERVICES = ['deco-basic','deco-mid','deco-full'];
 // Horario por defecto (el mismo que reservas.html); si en el panel has guardado otro, se usa ese

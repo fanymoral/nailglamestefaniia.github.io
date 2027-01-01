@@ -904,6 +904,7 @@ function renderSuccess() {
     +renderWaitlistBlock('adelantar')
     +'</div>'
     +'<div style="margin-top:1.2rem;padding-top:1.2rem;border-top:1px solid var(--light-gray);">'
+    +(!state.firstTime?'<a href="resena.html" style="display:block;margin-bottom:1rem;font-size:0.85rem;color:var(--rose);text-decoration:none;font-weight:500;">⭐ ¿Te gustaría dejar una reseña de tus citas anteriores?</a>':'')
     +'<p style="font-size:0.8rem;color:var(--warm-gray);margin-bottom:0.6rem;">📷 ¡Comparte tu look en Instagram y etiquétanos!</p>'
     +'<a href="https://instagram.com/nails.estefaniam" target="_blank" class="ig-link">Síguenos @nails.estefaniam</a>'
     +'</div>'
@@ -1295,7 +1296,7 @@ function renderResenas() {
     }).join('')
     +'</div>'
     +(RESENAS.length>1?'<div style="text-align:center;font-size:0.7rem;color:var(--warm-gray);">Desliza para ver más →</div>':'')
-    +'<div style="text-align:center;margin-top:0.4rem;"><a href="resena.html" style="font-size:0.78rem;color:var(--rose);">✍️ ¿Ya has venido? Déjame tu reseña</a></div>'
+    +'<div style="text-align:center;margin-top:0.4rem;"><a href="resena.html" style="font-size:0.78rem;color:var(--rose);">✍️ ¿Te gustaría dejar una reseña?</a></div>'
     +'</div>';
 }
 

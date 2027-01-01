@@ -1344,6 +1344,7 @@ function renderStats() {
     +'</div>'
     +renderReparto(totalIngresos)
     +renderGastos(selMonth, totalIngresos)
+    +renderResenasAdmin()
     +'<div class="block-title" style="font-size:1.1rem;margin-bottom:1rem">Servicios más solicitados</div>'
     +svcBarsHtml
     +'</div>';
@@ -2324,6 +2325,50 @@ function clientaConBono(c) {
   var cl = elegirClientaBono(c);
   return (cl && (parseInt(cl.BonoSesiones||0,10)||0) > 0) ? cl : undefined;
 }
+// Página donde las clientas dejan su reseña
+var ENLACE_RESENAS = 'https://fanymoral.github.io/nailglamestefaniia.github.io/resena.html';
+// ===================== RESEÑAS =====================
+// Las clientas las escriben en resena.html (hoja «Resenas»). Aquí se aprueban para que salgan en reservas.
+function cargarResenasAdmin() {
+  if (app.resCargando) return;
+  app.resCargando = true;
+  fetchJSON(apiURL()+'&sheet=Resenas&_t='+Date.now()).then(function(rows){
+    app.resenas = (rows||[]).filter(function(r){ return r.ID; }); app.resCargadas = true; app.resCargando = false;
+    if (app.tab === 'stats') render();
+  }).catch(function(){ app.resCargando = false; app.resCargadas = true; });
+}
+function renderResenasAdmin() {
+  if (!app.resCargadas) { cargarResenasAdmin(); return '<div class="block-section"><div class="block-title">⭐ Reseñas</div><div style="font-size:0.8rem;color:var(--warm-gray)">Cargando…</div></div>'; }
+  var lista = (app.resenas||[]).slice().reverse();
+  var pend = lista.filter(function(r){ return !/^s[ií]/i.test(String(r.Aprobada||'')); });
+  var apr = lista.filter(function(r){ return /^s[ií]/i.test(String(r.Aprobada||'')); });
+  var tarjeta = function(r, aprobada){
+    var n = Math.max(1, Math.min(5, parseInt(r.Estrellas,10)||5));
+    return '<div style="border:1.5px solid '+(aprobada?'var(--light-gray)':'var(--rose)')+';border-radius:10px;padding:0.7rem 0.8rem;margin-bottom:0.5rem;background:var(--cream)">'
+      +'<div style="display:flex;justify-content:space-between;font-size:0.8rem"><strong>'+esc(r.Nombre||'')+'</strong><span style="color:#E0A526">'+'★★★★★'.slice(0,n)+'</span></div>'
+      +'<div style="font-size:0.82rem;margin:0.35rem 0;line-height:1.45">'+esc(r.Texto||'')+'</div>'
+      +'<div style="display:flex;gap:0.4rem;justify-content:flex-end">'
+      +(aprobada ? '<button onclick="aprobarResena(\''+esc(r.ID)+'\',false)" style="font-size:0.75rem;padding:0.35rem 0.7rem;border:1.5px solid var(--warm-gray);background:none;color:var(--warm-gray);border-radius:8px;cursor:pointer">Ocultar</button>'
+                 : '<button onclick="aprobarResena(\''+esc(r.ID)+'\',true)" style="font-size:0.75rem;padding:0.35rem 0.7rem;border:none;background:var(--espresso);color:var(--cream);border-radius:8px;cursor:pointer">✓ Aprobar</button>')
+      +'<button onclick="borrarResena(\''+esc(r.ID)+'\')" style="font-size:0.75rem;padding:0.35rem 0.6rem;border:1.5px solid var(--light-gray);background:none;color:var(--warm-gray);border-radius:8px;cursor:pointer">✕</button>'
+      +'</div></div>';
+  };
+  return '<div class="block-section" style="margin-bottom:1.2rem">'
+    +'<div class="block-title">⭐ Reseñas<br><small style="font-family:DM Sans,sans-serif;font-size:0.75rem;color:var(--warm-gray);font-weight:300">Las que apruebes salen en la página de reservas</small></div>'
+    +(pend.length ? '<div style="font-size:0.8rem;font-weight:500;margin:0.6rem 0 0.4rem;color:var(--rose)">Nuevas por aprobar ('+pend.length+')</div>'+pend.map(function(r){ return tarjeta(r,false); }).join('') : '<div style="font-size:0.8rem;color:var(--warm-gray);font-style:italic;margin:0.5rem 0">No hay reseñas nuevas</div>')
+    +(apr.length ? '<div style="font-size:0.8rem;font-weight:500;margin:0.8rem 0 0.4rem">Publicadas ('+apr.length+')</div>'+apr.map(function(r){ return tarjeta(r,true); }).join('') : '')
+    +'<div style="font-size:0.75rem;color:var(--warm-gray);margin-top:0.6rem">Para pedir reseñas: en cada cita, botón «Pedir reseña».</div>'
+    +'</div>';
+}
+function aprobarResena(id, si) {
+  app.resenas = (app.resenas||[]).map(function(r){ return String(r.ID)===String(id) ? Object.assign({}, r, {Aprobada: si?'si':''}) : r; }); render();
+  apiPatch('Resenas','ID',id,{Aprobada: si?'si':''}).catch(function(){ app.resCargadas=false; render(); });
+}
+function borrarResena(id) {
+  if (!confirm('¿Borrar esta reseña?')) return;
+  app.resenas = (app.resenas||[]).filter(function(r){ return String(r.ID)!==String(id); }); render();
+  apiDelete('Resenas','ID',id).catch(function(){ app.resCargadas=false; render(); });
+}
 function renderModalAddBono(c) {
   var cb = clientaConBono(c);
   if (cb) {
@@ -2411,7 +2456,7 @@ function renderModal() {
   var c = app.modal;
   var tel = (c['Teléfono']||c.Telefono||'').replace(/[^0-9]/g,'');
   var waReminder = encodeURIComponent('Hola '+c.Nombre+'! Te escribo para recordarte tu cita el '+fmtDate(c.Fecha)+' a las '+c.Hora+' para '+c.Servicio+'.'+lineaBonoRecordatorio(c)+' Por favor, confirma tu asistencia. Hasta pronto!');
-  var waReview = encodeURIComponent('Hola '+c.Nombre+'! Espero que te haya encantado tu '+c.Servicio+'. Si tienes un momentito, me haria muchisima ilusion que subieras una foto a Instagram etiquetandome @nails.estefaniam Muchas gracias!');
+  var waReview = encodeURIComponent('Hola '+c.Nombre+'! 💕 Espero que te hayan encantado tus uñas. '+(ENLACE_RESENAS ? 'Si tienes un momentito, me harías muchísima ilusión si me dejas una reseña aquí, me ayuda un montón: '+ENLACE_RESENAS+' ' : '')+'Y si subes una foto a Instagram, etiquétame @nails.estefaniam ¡Muchas gracias!');
   var isCancelled = c.Estado==='cancelada';
   var isCompleted = c.Estado==='completada';
   return '<div class="modal-bg" id="modalBg">'
@@ -2430,7 +2475,7 @@ function renderModal() {
     +'<div class="modal-row"><span class="modal-label">Estado</span><span>'+(isCancelled?'❌ Cancelada':(isCompleted?'✅ Completada':'✓ Confirmada'))+'</span></div>'
     +'<div style="display:flex;flex-direction:column;gap:0.6rem;margin-top:1.2rem;">'
     +(!isCancelled&&!isCompleted?'<a href="https://wa.me/'+tel+'?text='+waReminder+'" target="_blank" class="btn-wa" style="justify-content:center;padding:0.8rem;">Enviar recordatorio</a>':'')
-    +(!isCancelled&&!isCompleted?'<a href="https://wa.me/'+tel+'?text='+waReview+'" target="_blank" class="btn-wa" style="background:#E8829F;justify-content:center;padding:0.8rem;">Pedir reseña</a>':'')
+    +(!isCancelled?'<a href="https://wa.me/'+tel+'?text='+waReview+'" target="_blank" class="btn-wa" style="background:#E8829F;justify-content:center;padding:0.8rem;">Pedir reseña</a>':'')
     +(!isCancelled&&!isCompleted?'<button class="btn-done" id="modalDoneBtn" style="padding:0.8rem;">✓ Marcar como completada</button>':'')
     +(!isCancelled?'<button id="modalSvcBtn" style="padding:0.8rem;background:none;border:1.5px solid var(--rose);color:var(--rose);border-radius:10px;font-family:DM Sans,sans-serif;font-size:0.88rem;cursor:pointer;">💅 Cambiar servicio</button>':'')
     +(app.svcEditId===c.ID?renderCambioServicio(c):'')

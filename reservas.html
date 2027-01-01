@@ -615,7 +615,7 @@ function renderStep1() {
     return '<div class="service-btn'+(sel?' selected':'')+'" role="button" data-sid="'+s.id+'">'
       +'<div class="sv-top"><span class="service-name">'+base.name+'</span><span class="service-price">'+s.price+'</span></div>'
       +'<div class="service-detail">'+base.desc+(dur?' · '+dur:'')+'</div>'
-      +(alt ? '<label class="sv-otro" data-swap="'+id+'"><input type="checkbox"'+(conOtro?' checked':'')+'><span>Vengo con uñas de otro centro <b>(+3€, retirada incluida)</b></span></label>' : '')
+      +(alt ? '<label class="sv-otro" data-swap="'+id+'"><input type="checkbox"'+(conOtro?' checked':'')+'><span>Vengo con uñas de otro centro <b>(+'+(parseInt(alt.price)-parseInt(base.price))+'€, retirada incluida)</b></span></label>' : '')
       +'</div>';
   }
   var chips = '<div class="sv-chips">'+groups.map(function(g){ return '<a href="#sv-'+g.key+'" class="sv-chip" style="background:'+g.color+'">'+g.label+'</a>'; }).join('')+'</div>';
@@ -1272,6 +1272,33 @@ function guardarCita() {
   intentar(1);
 }
 
+// ── Reseñas de clientas: las escriben en resena.html y Estefanía las aprueba en el panel. Sin reseñas no sale nada. ──
+var RESENAS = [];
+function cargarResenas() {
+  fetchJSON(SHEETDB_URL+'?_action=resenas', 1).then(function(d){
+    if (!Array.isArray(d) || !d.length) return;
+    RESENAS = d.map(function(r){ return {nombre:r.nombre, texto:r.texto, estrellas:r.estrellas}; });
+    var box = document.getElementById('resenasBox'); if (box) box.innerHTML = renderResenas();
+  }).catch(function(){});
+}
+function renderResenas() {
+  if (!RESENAS.length) return '';
+  return '<div style="margin:0 0 1.2rem;">'
+    +'<div style="font-family:Cormorant Garamond,serif;font-size:1.25rem;color:var(--espresso);text-align:center;margin-bottom:0.2rem;">Lo que dicen mis clientas</div>'
+    +'<div style="text-align:center;color:#E0A526;font-size:0.95rem;letter-spacing:2px;margin-bottom:0.6rem;">★★★★★</div>'
+    +'<div style="display:flex;gap:0.7rem;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:0.4rem;-webkit-overflow-scrolling:touch;">'
+    +RESENAS.map(function(r){
+      return '<div style="flex:0 0 82%;scroll-snap-align:center;background:var(--cream);border:1.5px solid var(--light-gray);border-radius:12px;padding:0.9rem 1rem;text-align:left;">'
+        +'<div style="color:#E0A526;font-size:0.8rem;margin-bottom:0.3rem;">'+'★★★★★'.slice(0, Math.max(1,Math.min(5,r.estrellas||5)))+'</div>'
+        +'<div style="font-size:0.82rem;color:var(--espresso);line-height:1.5;">“'+esc(r.texto)+'”</div>'
+        +'<div style="font-size:0.75rem;color:var(--rose);margin-top:0.4rem;font-weight:500;">— '+esc(r.nombre)+'</div></div>';
+    }).join('')
+    +'</div>'
+    +(RESENAS.length>1?'<div style="text-align:center;font-size:0.7rem;color:var(--warm-gray);">Desliza para ver más →</div>':'')
+    +'<div style="text-align:center;margin-top:0.4rem;"><a href="resena.html" style="font-size:0.78rem;color:var(--rose);">✍️ ¿Ya has venido? Déjame tu reseña</a></div>'
+    +'</div>';
+}
+
 function renderWelcomeModal() {
   return '<div class="welcome-modal-bg" id="welcomeModalBg">'
     +'<div class="welcome-modal" style="max-width:420px;padding:0;overflow:hidden;">'
@@ -1286,6 +1313,7 @@ function renderWelcomeModal() {
     +'<strong>3.</strong> Rellena tus datos y confirma<br><br>'
     +'¡Te espero con muchas ganas! 💕'
     +'</div>'
+    +'<div id="resenasBox">'+renderResenas()+'</div>'
     +'<button class="btn-primary" id="closeWelcomeBtn">Empezar a reservar</button>'
     +'<a href="tarjeta-regalo.html" class="btn-secondary" style="display:block;text-align:center;text-decoration:none;margin-top:0.6rem;color:var(--espresso);border-color:var(--blush);">🎁 Regalar una tarjeta regalo</a>'
     +'<a href="https://instagram.com/nails.estefaniam" target="_blank" class="ig-link" style="margin-top:0.8rem;">📷 Sígueme en Instagram</a>'
@@ -1295,6 +1323,7 @@ function renderWelcomeModal() {
 
 // La bienvenida sale siempre al abrir la página (tiene el enlace para cancelar o cambiar cita)
 function checkWelcome() {
+  setTimeout(cargarResenas, 300);
   var div = document.createElement('div');
   div.innerHTML = renderWelcomeModal();
   document.body.appendChild(div.firstChild);
